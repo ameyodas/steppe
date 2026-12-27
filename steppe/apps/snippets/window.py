@@ -260,6 +260,10 @@ class Window(Gtk.ApplicationWindow):
         lab = Gtk.Label(label=what, xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END, max_width_chars=34)
         lab.add_css_class("what")
         box.append(lab)
+        if it.get("private") or it.get("sensitive"):
+            lock = Gtk.Label(label=data.LOCK)
+            lock.add_css_class("lock")
+            box.append(lock)
         row = Gtk.ListBoxRow()
         row.set_child(box)
         row.item, row.what, row.na = it, lab, False
@@ -267,10 +271,6 @@ class Window(Gtk.ApplicationWindow):
         if it["group"] == "Transforms":
             self.set_row_result(row)
         return row
-        if it.get("private") or it.get("sensitive"):
-            lock = Gtk.Label(label=data.LOCK)
-            lock.add_css_class("lock")
-            box.append(lock)
 
     # ── transforms ──
     def result_of(self, it, force=False):
@@ -462,7 +462,7 @@ class Window(Gtk.ApplicationWindow):
             self.stack.set_visible_child_name("gen")
             self.hint.set_label("↵ Paste   ⇧↵ Copy   Ctrl+R new value")
             return
-        where = ("private, snippets.local.toml" if it["private"] else "snippets.toml") if it["group"] == "Snippets" \
+        where = ("private, private.toml" if it["private"] else "snippets.toml") if it["group"] == "Snippets" \
             else "the fish abbreviation, abbr.fish"
         self.meta.set_label(("Snippet" if it["group"] == "Snippets" else "Shorthand") + "  ·  " + where)
         text = self.text_of(it)

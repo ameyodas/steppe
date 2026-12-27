@@ -52,7 +52,7 @@ def ctl_button(icon, tip, cb):
 
 class Widget(Gtk.Application):
     def __init__(self):
-        super().__init__(application_id="dev.ameyo.SysmonWidget")
+        super().__init__(application_id="dev.steppe.SysmonWidget")
         self.sensors = Sensors()
         self.cpu_color = C_CPU
         self.animating = False

@@ -19,12 +19,14 @@ between folders or change language without touching its callers. `steppe --list`
 
 | Command | What it does | Run by |
 |---|---|---|
+| [`app`](actions/app.sh) | Your apps by what they're for, from [apps] in ~/.config/steppe/me/me.toml (Super+Z, Super+E, Super+M). | Super+E, Super+M, Super+Z, steppe clip-actions, steppe clipboard, steppe downloads, steppe record |
 | [`caffeine`](actions/caffeine.sh) | Caffeine, three modes and Auto (swaync quick toggle cycles them; hypridle honours the inhibitors) | steppe palette, steppe power-plan, waybar |
 | [`ci-watch`](actions/ci-watch.py) | After a git push: one quiet notification when the commit's GitHub checks finish. | you |
 | [`colour-pick`](actions/colour-pick.sh) | Color picker (Super+C): click any pixel, its hex code is copied to the clipboard, and a notification shows a swatch of the color. Esc cancels. | Super+C |
 | [`night-light`](actions/night-light.sh) | Night light (Spotlight action, swaync button, schedule): warmer screen colours via hyprsunset. | nightlight-schedule.service, steppe palette, swaync, waybar |
 | [`ocr`](actions/ocr.sh) | Copy text from the screen (Super+X): select a region, its text is OCR'd (tesseract, English) and copied to the clipboard; the notification shows a preview. | Super+X, steppe keybinds |
-| [`osd`](actions/osd.py) | Volume / brightness keys and short on-screen messages. | Xf86Audiolowervolume, Xf86Audiomute, Xf86Audioraisevolume, Xf86Monbrightnessdown, Xf86Monbrightnessup, steppe caffeine, steppe palette, steppe refresh-rate, steppe sound, steppe voice |
+| [`open`](actions/open.sh) | Show one of Steppe's own cards, or hide it if it's open: steppe open clipboard (the shortcuts use this). | Super+A, Super+K, Super+Period, Super+Semicolon, Super+Shift+W, Super+V, Super+W |
+| [`osd`](actions/osd.py) | Volume / brightness keys and short on-screen messages. | Xf86Audiolowervolume, Xf86Audiomute, Xf86Audioraisevolume, Xf86Monbrightnessdown, Xf86Monbrightnessup, steppe caffeine, steppe island, steppe palette, steppe refresh-rate, steppe sound, steppe voice |
 | [`paste-queue`](actions/paste-queue.py) | Paste queue: line up several things, then paste them one after another, in order. | Super+Shift+V, steppe clipboard, waybar |
 | [`paste`](actions/paste.sh) | Paste into a window: Ctrl+Shift+V in terminals, Ctrl+V elsewhere. | steppe ask-claude, steppe clipboard, steppe paste-queue, steppe snippets |
 | [`quick-note`](actions/quick-note.sh) | Quick note (Super+I): type a thought, Enter saves it with a timestamp to ~/Notes/inbox.md. | Super+I |
@@ -34,24 +36,24 @@ between folders or change language without touching its callers. `steppe --list`
 | [`screenshot`](actions/screenshot.sh) | Screenshot to the clipboard + ~/Pictures/Screenshots (Super+S / Print: region, Super+Shift+S / Shift+Print: full monitor). Replaces `hyprshot -m region --clipboard-only`. | Print, Shift+Print, Super+S, Super+Shift+S |
 | [`sound`](actions/sound.sh) | System sounds: one short sound per desktop event, from an installed sound theme. | login, sound-events.service, steppe battery-notify, steppe osd, steppe palette, steppe record, steppe screenshot, swaync |
 | [`stash`](actions/stash.sh) | Window stash ("minimize"): Super+H hides the focused window, Super+Shift+H (or the bar pill) | Super+H, Super+Shift+H, steppe window-menu, waybar |
-| [`system-monitor`](actions/system-monitor.sh) | System monitor drop-down (Super+Shift+Esc, or click the busy pill on the bar) | Super+Shift+Escape, steppe sysload |
+| [`system-monitor`](actions/system-monitor.sh) | System monitor drop-down (Super+Shift+Esc, or click the busy pill on the bar) | Super+Shift+Escape, steppe sysload, steppe sysmon-widget |
 | [`terminal-here`](actions/terminal-here.py) | Terminal here (Super+Enter): kitty opens in the folder you're working in, instead of always ~. | Super+Return |
 | [`voice`](actions/voice.sh) | Voice commands: hold Super+G, say what you want ("night light on", "next wallpaper", "open zen", "workspace three"), let go. Hex transcribes it (its HUD shows while you talk, | Super+G |
-| [`window-menu`](actions/window-menu.sh) | Window menu: click the window title in the middle of the bar (steppe window-menu close: middle-click, closes it). | waybar |
+| [`window-menu`](actions/window-menu.sh) | Window menu: click the window title in the middle of the bar (steppe window-menu close: middle-click, closes it). | steppe island, waybar |
 
 ## apps: GTK windows and cards
 
 | Command | What it does | Run by |
 |---|---|---|
 | [`ask-claude`](apps/ask-claude.py) | Ask Claude about anything on screen (Super+A). | Super+A, ask-claude.service, steppe clip-actions |
-| [`char-picker`](apps/char-picker/) | Character picker (Super+.): emoji, kaomoji, symbols and any Unicode character, as a grid. | char-picker.service |
+| [`char-picker`](apps/char-picker/) | Character picker (Super+.): emoji, kaomoji, symbols and any Unicode character, as a grid. | Super+Period, char-picker.service |
 | [`clipboard`](apps/clipboard/) | Clipboard manager (Super+V): macOS-style history with a preview/edit pane. | Super+V, clipboard-manager.service |
 | [`docker-tray`](apps/docker-tray.py) | Docker in the tray: an icon that's only there while containers run, and a menu to manage them. | docker-tray.service |
 | [`island`](apps/island/) | Dynamic island: one pill at the top centre of the bar that changes shape for what is happening. | island.service, steppe palette |
 | [`keybinds`](apps/keybinds/) | Keyboard shortcuts window (Super+/). | Super+Slash |
-| [`shelf`](apps/shelf.py) | Shelf: a place to park files while you drag them between apps. | shelf.service |
+| [`shelf`](apps/shelf.py) | Shelf: a place to park files while you drag them between apps. | Super+K, shelf.service |
 | [`snippets`](apps/snippets/) | Snippets, shorthands, generators and transforms (Super+;): a card like the clipboard's; Enter pastes into the app you were in. | Super+Semicolon, snippets.service |
-| [`sysmon-widget`](apps/sysmon-widget/) | System usage widget on the desktop (behind windows, top-right under the bar). | sysmon-widget.service |
+| [`sysmon-widget`](apps/sysmon-widget/) | System usage widget on the desktop (behind windows, top-right under the bar). | Super+Shift+W, sysmon-widget.service |
 | [`updates-tray`](apps/updates-tray.py) | Updates in the tray: an icon that's only there when updates have waited a week or a restart is due. | updates-tray.service |
 | [`wallpaper-picker`](apps/wallpaper-picker/) | Wallpaper picker (Super+W): a card like Spotlight (theme_css.LayerCard) with your wallpapers as 16:9 tiles. | Super+W, steppe palette, wallpaper-picker.service, wallpaper-rotate.service |
 

@@ -38,7 +38,7 @@ icon_for() {   # class -> Tabler icon (same set as the workspace buttons)
         postman) echo  ;;   # Postman
         pgadmin*) echo  ;;   # pgAdmin
         org.pulseaudio.pavucontrol|pavucontrol) echo  ;;   # Volume
-        dev.ameyo.clipboardmanager) echo  ;;   # Clipboard
+        dev.steppe.clipboardmanager) echo  ;;   # Clipboard
         *) echo  ;;
     esac
 }

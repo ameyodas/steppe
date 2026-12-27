@@ -31,11 +31,19 @@ require("modules.exec")
 -------------------
 ---- GENERAL ----
 -------------------
--- keyboard layout(s), comma-separated (setup.sh asks). A single layout is listed twice on purpose:
+-- keyboard layout(s), comma-separated: `keyboard` in ~/.config/steppe/me/me.toml (setup.sh asks). A single layout is listed twice on purpose:
 -- when Hyprland presses keys for us (pasting, the mouse's back/forward buttons) apps are told Num Lock
 -- is off, and stepping between two identical copies is what makes Hyprland send them the real state
 -- again (steppe/actions/relock.sh). Typing and shortcuts are the same on both copies.
 local KB_LAYOUT = "us"
+local me = io.open(os.getenv("HOME") .. "/.config/steppe/me/me.toml")
+if me then
+    for line in me:lines() do
+        if line:match("^%s*%[") then break end      -- only the lines above the first [section]
+        KB_LAYOUT = line:match('^%s*keyboard%s*=%s*"([%w,_-]+)"') or KB_LAYOUT
+    end
+    me:close()
+end
 hl.config({
     input = {
         kb_layout  = KB_LAYOUT:find(",") and KB_LAYOUT or (KB_LAYOUT .. "," .. KB_LAYOUT),

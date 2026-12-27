@@ -256,13 +256,25 @@ step_2() {
     save_choices
     ok "features: ${SELECTED:-none}"
 
-    # keyboard layout lives in hyprland.lua (linked from the repo)
-    local lua="$REPO/.config/hypr/hyprland.lua" cur layout
-    cur=$(grep -oP '^local KB_LAYOUT\s*=\s*"\K[^"]*' "$lua" | head -1)
+    # what's about you rather than the desktop is in one file (linked from the repo): name, country, keyboard, apps
+    local cur layout
+    cur=$(me_get keyboard)
     layout=$(prompt "Keyboard layout (xkb name, e.g. us, gb, de, fr)" "${cur:-us}")
     if [ -n "$layout" ] && [ "$layout" != "$cur" ]; then
-        run sed -i "s/^local KB_LAYOUT\s*=\s*\"[^\"]*\"/local KB_LAYOUT = \"$layout\"/" "$lua" && ok "keyboard layout: $layout"
+        if [[ $layout =~ ^[A-Za-z0-9,_-]+$ ]]; then me_set keyboard "$layout" && ok "keyboard layout: $layout"
+        else warn "That isn't a layout name; keeping ${cur:-us}."; fi
     else ok "keyboard layout: ${cur:-us}"; fi
+}
+
+# me/me.toml: the lines above its first [section] are KEY = "VALUE"
+ME="$REPO/.config/steppe/me/me.toml"
+me_get() { sed -n '/^ *\[/q; s/^ *'"$1"' *= *"\([^"]*\)".*/\1/p' "$ME" 2>/dev/null | head -1; }
+me_set() {   # me_set KEY VALUE (already checked: no quotes or slashes in it); keeps the comment after it
+    if [ -n "$(me_get "$1")" ]; then run sed -i "0,/^ *\\[/s/^ *$1 *= *\"[^\"]*\"/$1 = \"$2\"/" "$ME"
+    else
+        qrun mkdir -p "$(dirname "$ME")"; qrun touch "$ME"
+        { [ "$DRY" = 1 ] || printf '%s = "%s"\n%s\n' "$1" "$2" "$(cat "$ME")" > "$ME.new"; } && qrun mv "$ME.new" "$ME"
+    fi
 }
 
 step_3() {
@@ -275,13 +287,12 @@ step_3() {
     say "pacman: colours, 10 downloads at once, the fastest mirrors of one country (again every week),"
     say "and a line after updates that need a restart. Adds one Include line to /etc/pacman.conf."
     ask "Set up pacman like that?" Y || return 0
-    local conf="$REPO/system/pacman/reflector.conf" cur country
-    cur=$(sed -n 's/^--country //p' "$conf" | tr -d "'")
+    local cur country
+    cur=$(me_get country)
     country=$(prompt "Mirrors from which country? (a name or code from 'reflector --list-countries')" "$cur")
     if [ "$country" != "$cur" ]; then
         if [[ $country =~ ^[A-Za-z][A-Za-z\ ]*$ ]]; then
-            # quoted, because reflector splits the file like a command line ("United Kingdom")
-            run sed -i "s/^--country .*/--country '$country'/" "$conf"
+            me_set country "$country"
         else warn "That isn't a country name; keeping $cur."; fi
     fi
     run sudo "$REPO/system/pacman/install.sh" && ok "pacman set up"
@@ -567,7 +578,7 @@ step_12() {
     # git identity: written to your own ~/.gitconfig (the repo doesn't ship one)
     if have git; then
         local gname gmail
-        gname=$(prompt "Git name" "$(git config --global user.name 2>/dev/null || getent passwd "$USER" | cut -d: -f5 | cut -d, -f1)")
+        gname=$(prompt "Git name" "$(git config --global user.name 2>/dev/null || me_get name | grep . || getent passwd "$USER" | cut -d: -f5 | cut -d, -f1)")
         gmail=$(prompt "Git email" "$(git config --global user.email 2>/dev/null)")
         [ -n "$gname" ] && run git config --global user.name "$gname"
         [ -n "$gmail" ] && run git config --global user.email "$gmail"

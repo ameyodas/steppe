@@ -149,7 +149,7 @@
             "(?:b){0}(?:23){0}^(?:postman)\\|(?:\u25cf )?(.*?)$": "\u001f\ueffd\u001fPostman\u001f$1",
             "(?:b){0}(?:24){0}^(?:pgadmin[^|\u001f]*)\\|(?:\u25cf )?(.*?)(?: (?:\u2014|\u2013|-) (?:pgAdmin.*))?$": "\u001f\uea88\u001fpgAdmin\u001f$1",
             "(?:b){0}(?:25){0}^(?:org\\.pulseaudio\\.pavucontrol|pavucontrol)\\|(?:\u25cf )?(.*?)$": "\u001f\ueb51\u001fVolume\u001f$1",
-            "(?:b){0}(?:26){0}^(?:dev\\.ameyo\\.clipboardmanager)\\|(?:\u25cf )?(.*?)$": "\u001f\uea6f\u001fClipboard\u001f$1",
+            "(?:b){0}(?:26){0}^(?:dev\\.steppe\\.clipboardmanager)\\|(?:\u25cf )?(.*?)$": "\u001f\uea6f\u001fClipboard\u001f$1",
             "(?:c){0}^(?:[^|\u001f]*\\.)?([^|.\u001f]+)\\|(.*?)(?: (?:\u2014|\u2013|-) \\1)?$": "\u001f\uefe6\u001f$1\u001f$2",
             "(?:d){0}^(\u001f[^\u001f]*\u001f[^\u001f]*\u001f)((?:[^ ]+ ){6}[^ ]+) .+$": "$1$2 \u2026",
             "(?:e){0}(?:1){0}^\u001f([^\u001f]*)\u001f([^\u001f]*)\u001f(\\2)$": "$3",
@@ -196,7 +196,7 @@
             "class<postman>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\ueffd</span>",
             "class<pgadmin.*>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\uea88</span>",
             "class<org.pulseaudio.pavucontrol|pavucontrol>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\ueb51</span>",
-            "class<dev.ameyo.clipboardmanager>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\uea6f</span>"
+            "class<dev.steppe.clipboardmanager>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\uea6f</span>"
         }
     },
 

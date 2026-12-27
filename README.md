@@ -103,6 +103,7 @@ steppe/
 ├── .config/            linked into ~/.config, one symlink per entry
 │   ├── hypr/           Hyprland (hyprland.lua + modules/), hyprlock, hypridle, keybinds.json
 │   ├── steppe/         config.toml: the scripts' settings (night light, sounds, battery, hot corners…)
+│   │   └── me/         me.toml: what's about you (name, country, keyboard, apps, disks); private.toml: git ignores it
 │   ├── waybar/  swaync/  swayosd/  rofi/        bar, notification centre, OSD, bar menus
 │   ├── kitty/  fish/  starship.toml  tmux/  nvim/  yazi/  btop/  fastfetch/  wezterm/  zed/  …
 │   ├── herdr-app/  herdr-core/   Herdr: glass layout, settings, shell (the rest is Herdr's own
@@ -122,6 +123,11 @@ steppe/
 ├── VERSION             Steppe's version (each release is also a vX.Y.Z git tag)
 └── setup.sh
 ```
+
+**Yours in one place.** Everything about the person rather than the desktop is in `.config/steppe/me/`. `me.toml`
+has your name, country (download mirrors), keyboard layout, the browser, file manager and music app behind
+Super+Z, Super+E and Super+M, and the disks the widget shows. `private.toml` has your private snippets (email,
+phone…) and never goes to git. Using Steppe yourself? Change `me.toml`; `setup.sh` asks for the main ones.
 
 **Linked vs copied.** Almost everything is a symlink, so editing `~/.config/...` edits this
 repo. The files in `seed/` (GTK `settings.ini`, `.gtkrc-2.0`, xsettingsd, `kdeglobals`, the
@@ -163,7 +169,7 @@ relative to its own file.
 |---|---|
 | Super+Space | Spotlight. Nothing typed: your pinned apps as a row of icons (Ctrl+1-9; pin or unpin from an app's options), recent picks (Delete removes one, Clear beside the heading empties it), then all apps A to Z. Typing: one list of apps (an open one says "Switch to"), files and actions, ranked by what you pick; `=` calculator (qalc), `>` actions (set-once settings and the cat's commands sit behind "Settings…" and the cat's own entry; typing still finds them), `!` a shell command in a floating terminal, `~` or `/` browse folders (Tab completes), `?` ask Claude, `@` search a site (`@yt`, `@gh`, `@w`, `@maps`, `@r`, `@aw`, `@aur`; `@` and a space: the web only), `#` projects, `ssh ` hosts (each prefix becomes a chip in the box; Backspace on an empty box leaves it), and a DuckDuckGo row (first when nothing here matches well) with DuckDuckGo's or Wikipedia's answer, a picture and suggestions; Ctrl+Enter on it goes to the first result, Shift+Enter asks Claude instead. A preview on the right (images, video, PDF, text, folders; Shift+Space makes it big) with what you can do with the row at its foot (the same list as Tab or a right-click); Esc clears then closes |
 | Super+. | characters: emoji (with a remembered skin tone), kaomoji (`steppe/apps/chars/kaomoji.tsv`, add your own), symbols (arrows, maths, currency, typography, keyboard keys, Greek, marks, box drawing) and any Unicode character by name; recent first, type to search; Enter puts it into the app you were in (pasted, so Slack and other Chromium apps take emoji; your clipboard comes back), Shift+Enter copies |
-| Super+; | snippets, shorthands, generators and transforms, typed into whatever window is focused (so they work over SSH, in containers and web consoles too). A card like the clipboard's: the list on the left, on the right exactly what will be typed (Ctrl+E edits it first). Groups across the top, Ctrl+Tab switches. **Snippets**: saved texts with placeholders (`{date}` 21/12/2026, `{time}` 1:09 AM, `{clip}`, `{branch}`, `{cursor}` where the cursor ends up…) in `.config/hypr/snippets.toml`, private ones in the git-ignored `snippets.local.toml`. **Shorthands**: the fish abbreviations (`gs` → `git status -sb`…), one list for both. **Generators**: UUID v4/v7, ULID, Nano ID, secret keys, hex tokens, passwords, Fernet keys, timestamps, a free port, local IP, lorem ipsum, a command's output (a box in the card: Enter runs it, Enter again pastes); secrets are hidden until you reveal them, Ctrl+R makes a new value, and they stay out of clipboard history. **Transforms**: the clipboard, or the text selected in your app (Ctrl+L; pasting replaces the selection), reshaped, each row showing its result live: case (upper, title, camel, snake, kebab, slug…), lines (trim, one line, sort, unique…), encodings (base64, URL, HTML, JSON string, hex), JSON pretty / one line / sorted, JWT decode with its dates, Unix time ↔ dd/mm/yyyy, a URL's query, MD5 / SHA-1 / SHA-256, reply quote, code block, links without tracking parameters, plain ASCII, and every link or email pulled out. Enter pastes, Shift+Enter copies, Ctrl+Shift+E opens the file |
+| Super+; | snippets, shorthands, generators and transforms, typed into whatever window is focused (so they work over SSH, in containers and web consoles too). A card like the clipboard's: the list on the left, on the right exactly what will be typed (Ctrl+E edits it first). Groups across the top, Ctrl+Tab switches. **Snippets**: saved texts with placeholders (`{date}` 21/12/2026, `{time}` 1:09 AM, `{clip}`, `{branch}`, `{cursor}` where the cursor ends up…) in `.config/hypr/snippets.toml`, private ones in the git-ignored `.config/steppe/me/private.toml`. **Shorthands**: the fish abbreviations (`gs` → `git status -sb`…), one list for both. **Generators**: UUID v4/v7, ULID, Nano ID, secret keys, hex tokens, passwords, Fernet keys, timestamps, a free port, local IP, lorem ipsum, a command's output (a box in the card: Enter runs it, Enter again pastes); secrets are hidden until you reveal them, Ctrl+R makes a new value, and they stay out of clipboard history. **Transforms**: the clipboard, or the text selected in your app (Ctrl+L; pasting replaces the selection), reshaped, each row showing its result live: case (upper, title, camel, snake, kebab, slug…), lines (trim, one line, sort, unique…), encodings (base64, URL, HTML, JSON string, hex), JSON pretty / one line / sorted, JWT decode with its dates, Unix time ↔ dd/mm/yyyy, a URL's query, MD5 / SHA-1 / SHA-256, reply quote, code block, links without tracking parameters, plain ASCII, and every link or email pulled out. Enter pastes, Shift+Enter copies, Ctrl+Shift+E opens the file |
 | Super+Enter / Super+` | terminal, opened in the folder you're working in (the focused terminal's, including tmux and nvim, or the project open in Windsurf / VS Code; else home) / drop-down terminal |
 | Super+arrows / Super+Ctrl+←→ | focus windows / previous or next workspace |
 | 3-finger swipe ←→ | previous / next workspace (touchpad) |
@@ -338,7 +344,7 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   `.config/spotlight/config.toml`; every key is in that repo's `config.example.toml`.
 - Pushes from this repo are checked for your private details: `.githooks/pre-push` (enabled by
   setup.sh) stops a push whose commits add any value from the gitignored
-  `.config/hypr/snippets.local.toml` (email, phone…), without printing it. `git push --no-verify`
+  `.config/steppe/me/private.toml` (email, phone…), without printing it. `git push --no-verify`
   skips it once.
 - nm-applet's tray icon is hidden (`seed/.config/autostart/nm-applet.desktop`): the waybar Wi-Fi
   pill has its menu (`steppe/menus/wifi.sh`). To get the tray icon back, delete

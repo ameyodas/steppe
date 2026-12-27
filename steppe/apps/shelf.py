@@ -13,7 +13,7 @@ takes dropped files. Files are only referenced, never moved or copied.
 The list lasts until you log out ($XDG_RUNTIME_DIR/shelf.json).
 Runs as shelf.service; Super+K sends it SIGUSR1 (to the main process only).
 Other programs add files over D-Bus (the tray shows for a moment), e.g. steppe downloads' "Put on shelf":
-  gdbus call --session --dest dev.ameyo.Shelf --object-path /dev/ameyo/Shelf \
+  gdbus call --session --dest dev.steppe.Shelf --object-path /dev/steppe/Shelf \
     --method org.freedesktop.Application.ActivateAction add "[<['/path/to/file']>]" "{}"
 """
 import os
@@ -39,6 +39,7 @@ from gi.repository import Gdk, Gio, GLib, GObject, Gtk, Pango  # noqa: E402
 from gi.repository import Gtk4LayerShell as LayerShell  # noqa: E402
 
 layer_shell.forget()   # programs started from here get the LD_PRELOAD we started with
+from steppelib import steppe  # noqa: E402
 from theme_css import Theme  # noqa: E402   the shared look
 
 STATE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "shelf.json")
@@ -130,7 +131,7 @@ def detach(cmd):
 
 class Shelf(Gtk.Application):
     def __init__(self):
-        super().__init__(application_id="dev.ameyo.Shelf")
+        super().__init__(application_id="dev.steppe.Shelf")
         self.files = []
         self.edge = self.tray = None
         self.close_timer = None
@@ -327,7 +328,7 @@ class Shelf(Gtk.Application):
         pop.set_parent(row)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         items = [("Open", lambda: detach(["xdg-open", path])),
-                 ("Show in folder", lambda: detach(["dolphin", "--select", path])),
+                 ("Show in folder", lambda: steppe("app", "show", path)),
                  ("Copy path", lambda: detach(["wl-copy", "--", path])),
                  ("Copy as file", lambda: detach(["sh", "-c", 'printf "%s" "$1" | wl-copy -t text/uri-list', "_",
                                                   Gio.File.new_for_path(path).get_uri()]))]

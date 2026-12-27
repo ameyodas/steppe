@@ -104,7 +104,7 @@ class Corner:
 
 class HotCorners(Gtk.Application):
     def __init__(self):
-        super().__init__(application_id="dev.ameyo.HotCorners")
+        super().__init__(application_id="dev.steppe.HotCorners")
         self.corners = []
 
     def do_activate(self):

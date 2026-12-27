@@ -175,7 +175,7 @@ def act(action, text, kind):
         p = as_path(s)
         detach(["xdg-open", p or (s if "://" in s else "https://" + s)])
     elif action == "folder":
-        detach(["dolphin", "--select", as_path(s)])
+        detach([STEPPE, "app", "show", as_path(s)])
     elif action == "edit":
         detach(["kitty", "nvim", as_path(s)])
     elif action == "phone":

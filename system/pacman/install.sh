@@ -28,7 +28,15 @@ echo "pacman: colours, $(pacman-conf ParallelDownloads) downloads at once, and t
 if command -v reflector >/dev/null; then
     keep /etc/xdg/reflector/reflector.conf
     keep /etc/pacman.d/mirrorlist
-    install -Dm 644 reflector.conf /etc/xdg/reflector/reflector.conf
+    # your country, from the lines above the first [section]; quoted if it has a space, because reflector
+    # splits this file like a command line ("United Kingdom")
+    country=$(sed -n '/^ *\[/q; s/^ *country *= *"\([A-Za-z ]*\)".*/\1/p' ../../.config/steppe/me/me.toml 2>/dev/null | head -1)
+    new=$(mktemp)
+    [[ $country == *" "* ]] && country="'$country'"
+    if [ -n "$country" ]; then sed "s/@COUNTRY@/$country/" reflector.conf > "$new"
+    else grep -v '@COUNTRY@' reflector.conf > "$new"; fi       # none set: the fastest anywhere
+    install -Dm 644 "$new" /etc/xdg/reflector/reflector.conf
+    rm "$new"
     systemctl enable --now reflector.timer
     echo "mirrors: measuring the fastest ones now (up to a minute), then every week"
     systemctl start reflector.service || echo "mirrors: that didn't work; the old list stays (journalctl -u reflector)"

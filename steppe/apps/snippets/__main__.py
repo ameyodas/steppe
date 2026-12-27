@@ -46,7 +46,7 @@ layer_shell.forget()   # programs started from here get the LD_PRELOAD we starte
 from style import CSS  # noqa: E402
 from window import Window  # noqa: E402
 
-APP_ID = "dev.ameyo.Snippets"
+APP_ID = "dev.steppe.Snippets"
 
 
 class App(Gtk.Application):

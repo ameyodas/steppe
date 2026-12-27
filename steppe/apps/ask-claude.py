@@ -48,7 +48,7 @@ layer_shell.forget()   # programs started from here get the LD_PRELOAD we starte
 PIDFILE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "ask-claude.pid")
 QUESTION = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "ask-claude.question")   # from Spotlight   # Super+A again closes this one
 
-APP_ID = "dev.ameyo.AskClaude"
+APP_ID = "dev.steppe.AskClaude"
 MODEL = "haiku"
 SKIP = os.path.expanduser("~/.cache/clip-actions/skip")   # clip-actions.py ignores this text once
 

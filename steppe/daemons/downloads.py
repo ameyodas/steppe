@@ -23,7 +23,8 @@ from gi.repository import Gio, GLib  # noqa: E402
 TEMP = (".part", ".crdownload", ".download", ".partial", ".opdownload", ".tmp", "~")
 SETTLE_MS = 1200      # quiet this long (no size change, no partial file) = finished
 GATHER_MS = 1500      # files finishing this close together share one notification
-SHELF = ["gdbus", "call", "--session", "--dest", "dev.ameyo.Shelf", "--object-path", "/dev/ameyo/Shelf",
+STEPPE = os.environ.get("STEPPE") or os.path.expanduser("~/.local/bin/steppe")   # runs the other steppe scripts by name
+SHELF = ["gdbus", "call", "--session", "--dest", "dev.steppe.Shelf", "--object-path", "/dev/steppe/Shelf",
          "--method", "org.freedesktop.Application.ActivateAction", "add"]
 
 
@@ -85,7 +86,7 @@ def announce(paths):
     if out == "open":
         detach(["xdg-open", paths[0]])
     elif out == "folder":
-        detach(["dolphin", "--select", *paths])
+        detach([STEPPE, "app", "show", *paths])
     elif out == "shelf":
         r = subprocess.run(SHELF + [gvariant_paths(paths), "{}"], capture_output=True, text=True)
         if r.returncode != 0:

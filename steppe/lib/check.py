@@ -15,6 +15,8 @@ import shutil
 import subprocess
 import sys
 
+from steppelib import me
+
 LIB = os.path.dirname(os.path.realpath(__file__))
 STEPPE_HOME = os.path.dirname(LIB)
 REPO = os.path.dirname(STEPPE_HOME)
@@ -75,11 +77,22 @@ CALL = re.compile(r"""\.local/bin/steppe["']?\s+([a-z][a-z0-9-]*)|\{STEPPE\}\s+(
 SHELL_CALL = re.compile(r"""(?:^|[\s;|&({`])steppe\s+([a-z][a-z0-9-]*)""")
 
 
+def opens():
+    """steppe open NAME -> the command behind it, from the table in actions/open.sh."""
+    with open(os.path.join(STEPPE_HOME, "actions/open.sh"), encoding="utf-8") as f:
+        return dict(re.findall(r"^(\w+) +(?:bus|sig) +\S+ +(\S+)$", f.read(), re.M))
+
+
+OPENS = opens()
+
+
 def calls(line, shell):
-    """The steppe command names a line of code runs."""
+    """The steppe command names a line of code runs (steppe open NAME: also the one it opens)."""
     names = [next(g for g in m.groups() if g) for m in CALL.finditer(line)]
     if shell:
         names += [m.group(1) for m in SHELL_CALL.finditer(line)]
+    if "open" in names:
+        names += [OPENS.get(n, f"open {n}") for n in re.findall(r"\bsteppe open ([a-z]+)", line)]
     return names
 
 
@@ -184,10 +197,18 @@ def stale_copies():
               "after-update": "/usr/local/lib/dotfiles/after-update", "reflector.conf": "/etc/xdg/reflector/reflector.conf"}
     if not os.path.exists(copies["zz-dotfiles.conf"]):      # never set up on this machine
         return []
+
+    def code(text):                 # a changed comment is no reason to run it again
+        return [ln for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+
     old = []
     for name, dst in copies.items():
         try:
-            same = open(os.path.join(REPO, "system/pacman", name), "rb").read() == open(dst, "rb").read()
+            want = open(os.path.join(REPO, "system/pacman", name), encoding="utf-8").read()
+            if name == "reflector.conf":        # install.sh puts your country in
+                country = me("", "country", "")
+                want = want.replace("@COUNTRY@", f"'{country}'" if " " in country else country) if country else re.sub(r".*@COUNTRY@.*\n", "", want)
+            same = code(want) == code(open(dst, encoding="utf-8").read())
         except OSError:
             same = False
         if not same:

@@ -14,7 +14,7 @@
 # Write {{ and }} for literal braces.
 #
 # This file is in the public repo. Personal details (email, phone, address...) go in
-# snippets.local.toml beside it, which git ignores (Ctrl+Shift+E in the picker; shown with a lock).
+# ~/.config/steppe/me/private.toml, which git ignores (Ctrl+Shift+E in the picker; shown with a lock).
 
 [[snippet]]
 key = "date"

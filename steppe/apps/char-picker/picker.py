@@ -51,7 +51,7 @@ def active_window():
 
 class Picker(Gtk.Application):
     def __init__(self):
-        super().__init__(application_id="dev.ameyo.CharPicker",
+        super().__init__(application_id="dev.steppe.CharPicker",
                          flags=Gio.ApplicationFlags.NON_UNIQUE if PREVIEW else Gio.ApplicationFlags.DEFAULT_FLAGS)
         self.state = load_state()
         self.data = {"Emoji": load_emoji(), "Kaomoji": load_kaomoji(), "Symbols": load_symbols(), "Unicode": []}

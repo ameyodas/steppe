@@ -4,7 +4,7 @@ from gi.repository import Gio, Gtk
 from theme_css import Theme
 from window import Window
 
-APP_ID = "dev.ameyo.WallpaperPicker"
+APP_ID = "dev.steppe.WallpaperPicker"
 
 CSS = """
 window.wp {

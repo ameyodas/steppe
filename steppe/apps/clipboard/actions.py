@@ -55,7 +55,7 @@ class ActionsMixin:
             target = "https://" + target
         if kind == "path":
             target = os.path.expanduser(target)
-            cmd = ["dolphin", target] if os.path.isdir(target) else ["xdg-open", target]
+            cmd = [STEPPE, "app", "files", target] if os.path.isdir(target) else ["xdg-open", target]
         else:
             cmd = ["xdg-open", target]
         subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

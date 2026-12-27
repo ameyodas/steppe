@@ -8,6 +8,9 @@ missing key or a wrong type simply means the default (a wrong type also prints a
 
 Shell scripts use the same file through lib/steppelib.sh (`setting night_light temperature 4500`),
 which runs this file: `steppelib.py setting SECTION KEY DEFAULT` prints the value.
+
+What's about you rather than the desktop (name, country, keyboard, apps, disks) is in me/me.toml beside
+it, read the same way with `me(section, key, default)`; the section "" is the top of the file.
 """
 import os
 import subprocess
@@ -24,26 +27,26 @@ STATE = f"{HOME}/.local/state"
 CACHE = f"{HOME}/.cache"
 RUNTIME = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 
-_conf = None
+ME = os.path.join(os.path.dirname(CONFIG), "me", "me.toml")
+
+_read = {}
 
 
-def _load():
-    global _conf
-    if _conf is None:
+def _load(path):
+    if path not in _read:
         try:
-            with open(CONFIG, "rb") as f:
-                _conf = tomllib.load(f)
+            with open(path, "rb") as f:
+                _read[path] = tomllib.load(f)
         except FileNotFoundError:
-            _conf = {}
+            _read[path] = {}
         except (OSError, tomllib.TOMLDecodeError) as e:
-            print(f"steppe: ignoring {CONFIG}: {e}", file=sys.stderr)
-            _conf = {}
-    return _conf
+            print(f"steppe: ignoring {path}: {e}", file=sys.stderr)
+            _read[path] = {}
+    return _read[path]
 
 
-def setting(section, key, default):
-    """[section] key from config.toml if it has the default's type, else the default."""
-    table = _load().get(section, {})
+def _value(path, section, key, default):
+    table = _load(path).get(section, {}) if section else _load(path)
     value = table.get(key, default) if isinstance(table, dict) else default
     if default is None or type(value) is type(default):
         return value
@@ -51,8 +54,21 @@ def setting(section, key, default):
         return float(value)
     kind = {int: "a whole number", float: "a number", str: "text", bool: "true or false",
             list: "a list", dict: "a table"}.get(type(default), "something else")
-    print(f"steppe: {section}.{key} in {CONFIG} should be {kind}; using {default!r}", file=sys.stderr)
+    name = f"{section}.{key}" if section else key
+    print(f"steppe: {name} in {path} should be {kind}; using {default!r}", file=sys.stderr)
     return default
+
+
+def setting(section, key, default):
+    """[section] key from config.toml if it has the default's type, else the default."""
+    return _value(CONFIG, section, key, default)
+
+
+def me(section, key, default):
+    """The same from me/me.toml; section "" for the lines at the top, key "" for a whole [section]."""
+    if not key:
+        return _value(ME, "", section, default)
+    return _value(ME, section, key, default)
 
 
 def notify(summary, body="", app="Desktop", icon="dialog-information", replace=None, urgency=None, timeout=None):
@@ -77,9 +93,9 @@ def steppe(*args, wait=False):
 
 
 if __name__ == "__main__":
-    # steppelib.py setting SECTION KEY DEFAULT: the value, typed like DEFAULT (for shell scripts)
-    if len(sys.argv) == 5 and sys.argv[1] == "setting":
-        _, _, section, key, raw = sys.argv
+    # steppelib.py setting|me SECTION KEY DEFAULT: the value, typed like DEFAULT (for shell scripts)
+    if len(sys.argv) == 5 and sys.argv[1] in ("setting", "me"):
+        _, which, section, key, raw = sys.argv
         try:
             default = int(raw)
         except ValueError:
@@ -87,7 +103,7 @@ if __name__ == "__main__":
                 default = float(raw)
             except ValueError:
                 default = {"true": True, "false": False}.get(raw, raw)
-        value = setting(section, key, default)
+        value = (me if which == "me" else setting)(section, key, default)
         print(str(value).lower() if isinstance(value, bool) else value)
     else:
         sys.exit("usage: steppelib.py setting SECTION KEY DEFAULT")

@@ -10,6 +10,7 @@ from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk
 
 from library import (CACHE, EXTS, ROTATE, WALLS, apply_wallpaper, current_path, load_state, pretty,
                       save_state, set_rotate, wallpapers)
+from steppelib import steppe
 from theme_css import LayerCard, key_hints, popover_menu
 from tiles import PREVIEW, THUMB, Card, cache_path, cover_jpeg
 
@@ -80,7 +81,7 @@ class Window(Gtk.ApplicationWindow):
         foot.append(add)
         folder = Gtk.Button(label="Open folder")
         folder.add_css_class("pill")
-        folder.connect("clicked", lambda *_: subprocess.Popen(["dolphin", WALLS], start_new_session=True))
+        folder.connect("clicked", lambda *_: steppe("app", "files", WALLS))
         foot.append(folder)
         side.append(foot)
 

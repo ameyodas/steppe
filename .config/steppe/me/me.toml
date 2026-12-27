@@ -1,0 +1,16 @@
+# Who this desktop belongs to: the parts of Steppe that are about you, not about the desktop. Setting it
+# up for someone else means changing this file and nothing more. A missing line means Steppe's default.
+# Nothing secret here: email, phone and private snippets go in private.toml beside it, which git ignores.
+
+name = "Ameyo Das"        # git's name for you, offered by setup.sh
+country = "India"         # download mirrors (reflector --list-countries); then: sudo system/pacman/install.sh
+keyboard = "us"           # layout(s), comma-separated (xkb names: us, gb, de, fr…); then: hyprctl reload
+
+[apps]                    # steppe app browser, steppe app files…: the shortcuts and "Show in folder" use these
+browser = "flatpak run app.zen_browser.zen"   # Super+Z
+files = "dolphin"                             # Super+E
+music = "limusic-app"                         # Super+M
+
+[disks]                   # the desktop widget: mount point = label (one that isn't there is skipped)
+"/" = "System"
+"/mnt/data" = "Data"

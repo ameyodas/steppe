@@ -28,7 +28,7 @@ stop() {
             "Recording saved" "${f/#$HOME/\~}")
         case "$act" in
             play)   xdg-open "$f" ;;
-            folder) dolphin --select "$f" ;;
+            folder) steppe app show "$f" ;;
         esac
     ) >/dev/null 2>&1 < /dev/null &
 }

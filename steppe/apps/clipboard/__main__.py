@@ -43,7 +43,7 @@ from history import run  # noqa: E402
 from style import CSS  # noqa: E402
 from window import Window  # noqa: E402
 
-APP_ID = "dev.ameyo.ClipboardManager"
+APP_ID = "dev.steppe.ClipboardManager"
 
 
 class App(Gtk.Application):

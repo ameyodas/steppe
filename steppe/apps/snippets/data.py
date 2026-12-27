@@ -3,7 +3,7 @@
 
 Four groups:
   Snippets     saved texts: ~/.config/hypr/snippets.toml (key, optional desc, optional icon, text with
-               {placeholders}), and personal ones (email, phone...) in snippets.local.toml beside it,
+               {placeholders}), and personal ones (email, phone...) in ~/.config/steppe/me/private.toml,
                which git ignores so they never reach the public repo. A private key hides a shared one.
   Shorthands   the fish abbreviations (~/.config/fish/conf.d/abbr.fish: one list for both), typed as the
                full command into any window: SSH sessions, containers, web consoles, database shells
@@ -32,9 +32,10 @@ STEPPE = os.environ.get("STEPPE") or os.path.expanduser("~/.local/bin/steppe")  
 
 FILE = os.path.expanduser("~/.config/hypr/snippets.toml")
 ABBR = os.path.expanduser("~/.config/fish/conf.d/abbr.fish")       # the shorthands, shared with fish
-LOCAL = os.path.expanduser("~/.config/hypr/snippets.local.toml")   # private, gitignored
-LOCAL_TEMPLATE = """# Private snippets: same format as snippets.toml, but git ignores this file, so personal
-# details (email, phone, address...) stay on this machine. Shown with a lock in the Super+; card.
+LOCAL = os.path.expanduser("~/.config/steppe/me/private.toml")     # private, gitignored
+LOCAL_TEMPLATE = """# Private: git ignores this file, so what's in it stays on this machine, and a push that would publish any
+# of it is stopped (.githooks/pre-push). Snippets as in hypr/snippets.toml, for email, phone, address...
+# (shown with a lock in the Super+; card). What isn't secret goes in me.toml beside it.
 
 [[snippet]]
 key = "email"
@@ -264,7 +265,8 @@ def by_recent(snippets):
 
 def edit(path):
     if path == LOCAL and not os.path.exists(LOCAL):
-        with open(LOCAL, "w") as f:
+        os.makedirs(os.path.dirname(LOCAL), exist_ok=True)
+        with open(os.open(LOCAL, os.O_WRONLY | os.O_CREAT, 0o600), "w") as f:       # only you can read it
             f.write(LOCAL_TEMPLATE)
     subprocess.Popen(["xdg-open", path], start_new_session=True)
 

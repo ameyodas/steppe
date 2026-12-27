@@ -55,7 +55,7 @@ gnome-session/
 
 # Personal state that lives next to configs
 .config/snip/snippets/
-.config/hypr/snippets.local.toml
+.config/steppe/me/private.toml
 
 # generated from the wallpaper by steppe/theme/theme-btop.py, theme-yazi.py and theme-zed.py
 .config/btop/themes/wal.theme

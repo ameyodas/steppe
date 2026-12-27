@@ -37,7 +37,7 @@ from theme_css import Theme  # noqa: E402   the shared card and look
 from widgets import CSS  # noqa: E402
 from window import Window  # noqa: E402
 
-APP_ID = "dev.ameyo.Keybinds"
+APP_ID = "dev.steppe.Keybinds"
 
 
 class App(Gtk.Application):

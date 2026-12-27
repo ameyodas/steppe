@@ -15,7 +15,7 @@ from spring import Spring
 
 class Island(Sources, Render, Gtk.Application):
     def __init__(self):
-        super().__init__(application_id="dev.ameyo.Island")
+        super().__init__(application_id="dev.steppe.Island")
         PAL.load()
         # what is going on
         self.title = ""

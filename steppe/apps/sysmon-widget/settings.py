@@ -3,10 +3,12 @@ minimised state in ~/.local/state/sysmon-widget.json.  Nothing here needs GTK.""
 import json
 import os
 
+from steppelib import me
+
 STEPPE = os.environ.get("STEPPE") or os.path.expanduser("~/.local/bin/steppe")   # runs the other steppe scripts by name
 
 HOME = os.path.expanduser("~")
-DISKS = [("/", "System"), ("/mnt/data", "Data")]      # mount point, label (missing ones are skipped)
+DISKS = list(me("disks", "", {"/": "System"}).items())   # mount point, label (missing ones are skipped)
 HISTORY = 60                                          # seconds of CPU graph
 WARN, HOT = 75, 90                                    # % (and °C for temperature)
 AMBER, RED = (0.98, 0.72, 0.36), (0.97, 0.42, 0.47)

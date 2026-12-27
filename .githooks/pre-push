@@ -2,7 +2,7 @@
 """Stops a push that would publish your private details, or scripts that `steppe --check` finds broken.
 
 Checks every line the pushed commits add, and their messages, for the values in the gitignored
-.config/hypr/snippets.local.toml (your email, phone, address...). Phone numbers match with or
+.config/steppe/me/private.toml (your email, phone, address...). Phone numbers match with or
 without spaces and dashes. It never prints the value, only which snippet it was and where.
 It also runs `steppe --check` on the working tree (lint, syntax, stale paths, unknown `steppe NAME`
 calls, steppe/README.md up to date) and stops the push if it finds a problem.
@@ -20,7 +20,7 @@ ZERO = "0" * 40
 def private():
     """[(name, matcher)] from the private snippets; nothing to check if the file isn't there."""
     try:
-        with open(os.path.join(ROOT, ".config/hypr/snippets.local.toml"), "rb") as f:
+        with open(os.path.join(ROOT, ".config/steppe/me/private.toml"), "rb") as f:
             snippets = tomllib.load(f).get("snippet", [])
     except (OSError, tomllib.TOMLDecodeError):
         return []
@@ -75,7 +75,7 @@ def main():
                         if hit(ln[1:]):
                             found.append(f"{commit[:8]} {path}: {name}")
     if found:
-        print("Push stopped: these commits contain private details from snippets.local.toml:", file=sys.stderr)
+        print("Push stopped: these commits contain private details from private.toml:", file=sys.stderr)
         for f in dict.fromkeys(found):
             print("  " + f, file=sys.stderr)
         print("Take them out (git commit --amend / rebase), or push anyway with --no-verify.", file=sys.stderr)
