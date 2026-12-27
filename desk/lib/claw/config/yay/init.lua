@@ -35,8 +35,8 @@ yay.create_autocmd("UpgradeSelect", {
     local answer = f:read("*a")
     f:close()
     os.remove(path)
-    if answer == "no" then yay.abort("Nothing changed.") end
-    if answer ~= "yes" then return end         -- "exclude", or no answer came back: yay's own menu
+    if answer == "exclude" then return end     -- yay's own menu, to leave packages out
+    if answer ~= "yes" then yay.abort("Nothing changed.") end     -- no, or it was stopped before it could ask
     os.setenv("PAC_CONFIRMED", "1")            -- pacman's "Proceed?" is answered; its other questions aren't
     return { exclude = {}, skip_menu = true }
   end,

@@ -10,7 +10,9 @@ this shows it and asks. Old runtimes go when the flatpak command would remove th
 wants more access than the app had says so above the question. If the library is missing, or this
 isn't a terminal, the flatpak command does it all.
 """
-import os
+import signal
+signal.signal(signal.SIGINT, signal.SIG_DFL)        # a Ctrl+C while the rest loads just ends it, without a traceback
+import os  # noqa: E402 (and the rest: after the line above)
 import re
 import subprocess
 import sys
@@ -259,7 +261,6 @@ class Flatpaks(View):
         self.stop.cancel()
 
     def run(self):
-        import signal
         signal.signal(signal.SIGINT, self.interrupt)
         self.status = {"update": "Checking Flatpak for updates"}.get(self.what, "Checking")
         worker = threading.Thread(target=self.work, daemon=True)
@@ -345,4 +346,9 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:               # before or after run(), which has its own way with it
+        print("\r\033[K\033[?25h")
+        sys.exit(130)

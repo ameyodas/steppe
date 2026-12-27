@@ -14,7 +14,9 @@ yay, pacman and flatpak do the work, behind a clean screen (lib/claw): a short p
 progress line. AUR packages are still shown for review, and errors and real questions always show. Typed
 by hand, those three are as they come. The AUR's list (11 MB) and Flathub's are fetched once a day.
 """
-import concurrent.futures
+import signal
+signal.signal(signal.SIGINT, signal.SIG_DFL)        # a Ctrl+C while the rest loads just ends it, without a traceback
+import concurrent.futures  # noqa: E402 (and the rest: after the line above)
 import fcntl
 import glob
 import gzip
@@ -22,7 +24,6 @@ import json
 import os
 import re
 import shlex
-import signal
 import subprocess
 import sys
 import time
@@ -399,7 +400,7 @@ def run(tool, *args):
                               env={**os.environ, "PYTHONPYCACHEPREFIX": os.path.expanduser("~/.cache/desk/pycache")}).returncode
     finally:
         signal.signal(signal.SIGINT, before)
-    return 130 if stopped and code else code
+    return 130 if stopped else code     # even if it finished anyway: nothing more after a Ctrl+C
 
 
 def install(refs, flags=()):
@@ -578,4 +579,9 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        print("\r\033[K", end="")
+        sys.exit(130)

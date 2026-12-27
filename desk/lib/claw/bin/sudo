@@ -1,3 +1,5 @@
 #!/bin/sh
-# what yay runs as its "sudo" when claw started it (../config/yay/init.lua)
-exec python3 "$(dirname "$(readlink -f "$0")")/../view.py" sudo "$@"
+# what yay runs as its "sudo" when claw started it (../config/yay/init.lua). Not `exec`: after a Ctrl+C yay
+# kills what it started outright, and that has to be this shell, not the one looking after pacman while it stops
+python3 "$(dirname "$(readlink -f "$0")")/../view.py" sudo "$@"
+exit $?

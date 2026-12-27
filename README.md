@@ -349,6 +349,12 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   logging out: `sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/glass`.
 - **Boot splash** (`system/plymouth/glass`): baked into the initramfs, so after editing it re-run
   `sudo cp -r system/plymouth/glass /usr/share/plymouth/themes/ && sudo plymouth-set-default-theme -R glass`.
+- **sudo**: typed in fish, and in `claw`, it asks for the password on a screen of its own, a small card with the
+  command on it (`desk/tools/sudo-screen.py`; `command sudo` is the plain one). It hands the password to
+  `sudo -S` through a pipe and keeps it nowhere; the symbol for each letter is `[sudo_screen]` in
+  `.config/desk/config.toml`. sudo itself is stock. Three wrong passwords lock sudo, the lock screen and the login
+  for 10 minutes, and Linux counts a Ctrl+C at sudo's own prompt as wrong too; on this screen cancelling is free
+  until a password was wrong, and it says when sudo is locked and until when.
 - **pacman** (`system/pacman`): colours, 10 downloads at once, the mirror list refreshed weekly from fast
   mirrors in one country (`reflector.conf`; step 3 asks for yours), and a line after an update that needs a restart or
   left config files to merge, also with plain `sudo pacman`. Root reads these, so they're copies in `/etc`:

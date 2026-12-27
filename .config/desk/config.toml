@@ -32,6 +32,9 @@ low     = { profile = "power-saver", caffeine = "off", hz = 60 }   # below [batt
 [updates]              # updates-tray.service: the tray icon for waiting updates
 days = 7               # it shows once an update has waited this long (or a restart is due)
 
+[sudo_screen]          # desk sudo-screen: the password screen for sudo (typed in fish) and claw
+symbol = "•"           # shown for each letter: any one character, or "" for nothing (hides the length too)
+
 [hot_corners]          # hot-corners.service: a keybind, "exec:<command>", or "" for off
 top-left = "SUPER + CTRL + up"            # workspace overview
 top-right = "SUPER + N"                   # notification centre

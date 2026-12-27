@@ -12,14 +12,15 @@ reads what they print. Shown as they come: errors, warnings, messages from packa
 know, and any question other than "Proceed?". The full output is in ~/.local/state/claw/ (the last 40 runs).
 Outside claw, yay and pacman are as they come: if this ever gets in the way, type `yay -Syu`.
 """
-import codecs
+import signal
+signal.signal(signal.SIGINT, signal.SIG_DFL)        # a Ctrl+C while the rest loads just ends it, without a traceback
+import codecs  # noqa: E402 (and the rest: after the line above)
 import glob
 import os
 import pty
 import re
 import selectors
 import shutil
-import signal
 import subprocess
 import sys
 import termios
@@ -145,7 +146,8 @@ def ask_plan(question, title, facts, items, extra="", notes=()):
 
 
 def plan_file(path):
-    """yay's upgrades (name, repo, old, new per line) -> yes / no / exclude, written back to the file."""
+    """yay's upgrades (name, repo, old, new per line) -> yes / no / exclude, written back to the file.
+    Stopped halfway, the file has no answer in it, and init.lua takes that as a no."""
     if not sys.stdout.isatty() or no_questions():
         with open(path, "w") as f:
             f.write("exclude")          # yay's own menu, which --noconfirm answers itself
@@ -703,6 +705,7 @@ class Yay:
         self.sent = ""              # this line, as far as it's on the screen
         self.held, self.since = "", 0.0         # the start of a line that may be routine
         self.status, self.frame, self.drawn, self.current = "", 0, False, False
+        self.stopped, self.last = False, ""     # after a Ctrl+C; the last line that could be read
 
     # ── the screen
     def out(self, text):
@@ -739,6 +742,9 @@ class Yay:
             fresh = self.at_start()
             if ln.endswith("\n"):
                 self.log.write(ANSI.sub("", ln.rsplit("\r", 1)[-1] if not ln.endswith("\r\n") else ln))
+                self.last = self.shown(ln).strip() or self.last
+                if self.stopped and not fresh and ln.lstrip("\033[0123456789;m").startswith(" -> "):
+                    self.out("\r\033[K")      # yay's word on being stopped, not at the end of a progress line
                 if not (fresh and self.routine(ln)):
                     self.out(ln)
                 self.sent = ""
@@ -791,7 +797,9 @@ class Yay:
         if env.get("LC_ALL"):               # it would win over LC_MESSAGES
             env["LC_ALL"] = "C.UTF-8"
         signal.signal(signal.SIGWINCH, resize)
-        signal.signal(signal.SIGINT, lambda *_: None)       # yay gets the Ctrl+C too; wait for it to stop
+        def interrupt(*_):                  # yay gets the Ctrl+C too; wait for it to stop
+            self.stopped = True
+        signal.signal(signal.SIGINT, interrupt)
         try:
             p = subprocess.Popen(["yay", *self.args], stdout=slave, stderr=slave, env=env)     # answers come from the real terminal
         except OSError as e:
@@ -799,6 +807,13 @@ class Yay:
             return 127
         finally:
             os.close(slave)
+        try:                                # no "^C" in the middle of a line
+            before = termios.tcgetattr(0)
+            quiet = termios.tcgetattr(0)
+            quiet[3] &= ~termios.ECHOCTL
+            termios.tcsetattr(0, termios.TCSADRAIN, quiet)
+        except termios.error:
+            before = None
         decode = codecs.getincrementaldecoder("utf-8")("replace").decode
         sel = selectors.DefaultSelector()
         sel.register(master, selectors.EVENT_READ)
@@ -821,7 +836,12 @@ class Yay:
         sys.stdout.write("\033[?25h")
         sys.stdout.flush()
         self.log.close()
-        return p.wait()
+        if before:
+            termios.tcsetattr(0, termios.TCSADRAIN, before)
+        code = p.wait()
+        if self.stopped and code and not re.search(r"(Nothing changed|Stopped|Cancelled)\b", self.last):
+            print(f"\r\033[K  {dim('Stopped.')}")
+        return code
 
 
 def changes_packages(args):
@@ -858,8 +878,11 @@ def main():
             sys.stdout.write("\r\033[K")        # yay's status line goes when it sees this
             sys.stdout.flush()
             time.sleep(0.1)
-            if subprocess.run(["sudo", "-v"]).returncode:
+            screen = os.path.join(os.path.dirname(os.path.dirname(LIB)), "tools/sudo-screen.py")
+            signal.signal(signal.SIGINT, lambda *_: None)       # a Ctrl+C is the password screen's to handle
+            if subprocess.run([sys.executable, screen, *rest]).returncode or subprocess.run(["sudo", "-v"]).returncode:
                 return 1
+            signal.signal(signal.SIGINT, signal.default_int_handler)
         view = Pacman(rest[1:])
     elif tool == "makepkg" and not {"--packagelist", "--printsrcinfo", "-h", "--help", "-V", "--version"} & set(rest):
         view = Makepkg(rest)
@@ -871,4 +894,9 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:               # between two steps, when nothing else was there to take it
+        sys.stdout.write("\r\033[K\033[?25h\n")
+        sys.exit(130)

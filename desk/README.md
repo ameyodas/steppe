@@ -117,5 +117,6 @@ between folders or change language without touching its callers. `desk --list` p
 |---|---|---|
 | [`claw`](tools/claw) | Packages from Arch, the AUR and Flathub: find, install, update and remove them with one command. | you |
 | [`snip`](tools/snip) | snip: small shell snippets you save once and run by name (snip --new NAME, snip NAME, snip --list). | you |
+| [`sudo-screen`](tools/sudo-screen.py) | sudo's password question on a screen of its own: a small card, and the terminal as it was afterwards. | you |
 | [`tidy`](tools/tidy) | tidy: an interactive deep clean of this Arch + Hyprland system (see below). | you |
 
