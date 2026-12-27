@@ -1,6 +1,6 @@
 [Unit]
-Description=Night light on or off by the clock (times in desk/actions/night-light.sh)
+Description=Night light on or off by the clock (times in steppe/actions/night-light.sh)
 
 [Service]
 Type=oneshot
-ExecStart=%h/.local/bin/desk night-light auto
+ExecStart=%h/.local/bin/steppe night-light auto

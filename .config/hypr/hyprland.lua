@@ -4,7 +4,7 @@
 ------------------
 ---- MONITORS ----
 ------------------
--- vrr = 0: the variable refresh rate is for the built-in screen only (desk refresh-rate); the power plan
+-- vrr = 0: the variable refresh rate is for the built-in screen only (steppe refresh-rate); the power plan
 -- gives that one a rule of its own without this, so misc:vrr decides there
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1, vrr = 0 })
 
@@ -34,7 +34,7 @@ require("modules.exec")
 -- keyboard layout(s), comma-separated (setup.sh asks). A single layout is listed twice on purpose:
 -- when Hyprland presses keys for us (pasting, the mouse's back/forward buttons) apps are told Num Lock
 -- is off, and stepping between two identical copies is what makes Hyprland send them the real state
--- again (desk/actions/relock.sh). Typing and shortcuts are the same on both copies.
+-- again (steppe/actions/relock.sh). Typing and shortcuts are the same on both copies.
 local KB_LAYOUT = "us"
 hl.config({
     input = {
@@ -60,7 +60,7 @@ hl.config({
         gaps_in     = 4,
         gaps_out    = 10,
         border_size = 2,
-        -- border tint follows the wallpaper (desk/theme/theme-border.py -> ~/.cache/wal/colors-hyprland.lua)
+        -- border tint follows the wallpaper (steppe/theme/theme-border.py -> ~/.cache/wal/colors-hyprland.lua)
         col = (function()
             local ok, c = pcall(dofile, os.getenv("HOME") .. "/.cache/wal/colors-hyprland.lua")
             if ok and type(c) == "table" then return c end
@@ -127,7 +127,7 @@ hl.window_rule({
 
 -- Same glass for the Herdr app. Its own `window_blur` needs the KDE blur protocol, which
 -- Hyprland doesn't have, so the window is opaque; window opacity lets Hyprland's blur through.
--- (Herdr's colours follow the wallpaper: desk/theme/theme-herdr.py.)
+-- (Herdr's colours follow the wallpaper: steppe/theme/theme-herdr.py.)
 hl.window_rule({
     name    = "glass-herdr",
     match   = { class = "^(herdr-app)$" },

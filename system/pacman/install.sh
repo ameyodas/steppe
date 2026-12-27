@@ -1,7 +1,7 @@
 #!/bin/bash
 # Copy this folder's files into /etc (root reads them there, so they're copies, not links), add one
 # Include line to /etc/pacman.conf, and turn on the weekly mirror refresh. Run it again after changing
-# one of them (`desk --check` says when a copy is out of date):
+# one of them (`steppe --check` says when a copy is out of date):
 #   sudo system/pacman/install.sh
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "Run it with sudo: sudo $0"; exit 1; }

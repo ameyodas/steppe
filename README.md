@@ -1,7 +1,11 @@
-# Dotfiles
+# Steppe
 
-My Arch Linux + Hyprland desktop: every config, script, theme setting and wallpaper,
-plus an interactive script that takes a fresh Arch install to this exact setup.
+A complete Arch Linux + Hyprland desktop: the configs, some 60 scripts and small apps behind them,
+a look that follows the wallpaper, and one script that takes a fresh Arch install all the way there.
+
+It's named after the steppe, where the [manul](https://github.com/ameyodas/manul) lives; there's one on
+this desktop too. [Spotlight](https://github.com/ameyodas/spotlight) is the launcher, `claw` the package
+manager.
 
 **Stack:** Hyprland (Lua config) · waybar · swaync · swayosd · rofi · kitty · fish + starship ·
 hyprlock / hypridle · pywal colours from the wallpaper · Breeze-Dark + WhiteSur icons + GoogleDot cursor · SF Pro
@@ -14,14 +18,14 @@ On a fresh Arch install (base system, a user with sudo, working network):
 
 ```bash
 sudo pacman -S --needed git
-git clone https://github.com/ameyodas/dotfiles.git ~/dev/personal/dotfiles
-cd ~/dev/personal/dotfiles
+git clone https://github.com/ameyodas/steppe.git ~/dev/personal/steppe
+cd ~/dev/personal/steppe
 ./setup.sh
 ```
 
 The script walks through each step, says what it will do and asks first. It is safe to
 re-run: finished steps are skipped, and anything it replaces is moved to
-`~/.dotfiles-backup/<date>/` instead of being deleted.
+`~/.steppe-backup/<date>/` instead of being deleted.
 
 | Step | What it does |
 |---|---|
@@ -58,27 +62,27 @@ checklist; type numbers to toggle them, Enter to continue:
 | Terminal dev tools | tmux, Neovim, yazi, WezTerm (+ their plugins) |
 | Zen / limusic / Windsurf | the apps behind Super+Z, Super+M and Spotlight's projects |
 | Workspace overview | Super+Ctrl+↑: every workspace with live previews; drag windows between them (Hyprspace, built by `hyprpm`) |
-| System sounds | notifications, volume ticks, screenshot shutter, recording, charger, USB devices, low battery, login; Ocean theme; quiet in do-not-disturb; on/off and theme in the command palette (`desk/actions/sound.sh`) |
+| System sounds | notifications, volume ticks, screenshot shutter, recording, charger, USB devices, low battery, login; Ocean theme; quiet in do-not-disturb; on/off and theme in the command palette (`steppe/actions/sound.sh`) |
 | Deep clean | `tidy` in a terminal: one area at a time (package cache, orphans, AUR builds, unused Flatpaks, journal, crash dumps, dev caches like uv/pip/npm/Go/Cargo, browser caches, thumbnails, the biggest other caches, Docker, trash, broken links), shows the size, asks first; `--dry-run` changes nothing, ends with where your space goes (`.local/bin/tidy`) |
-| Packages | one command for Arch, the AUR and Flathub (`claw`, `desk/tools/claw`), with fish abbreviations (`conf.d/abbr.fish`): `i firefox` installs, `u` updates everything (Flatpak too; `u discord` only that one, for AUR packages and Flatpaks), `r firefox` removes it and what only it needed, `s screenshot` searches names and descriptions. Written out they are `claw install`, `update`, `remove` and `search`. `i` or `s` alone opens the browser: installed ones dotted, AUR ones by popularity with out-of-date or unmaintained ones marked, and beside it the details (for Flatpaks: who publishes it, installs a month, what it can reach). Enter installs, Ctrl+X removes, Tab marks several, Ctrl+F switches the source, the last being what you installed yourself, biggest first (`r` alone opens there). yay, pacman and flatpak do the work out of sight (`desk/lib/claw`): a short plan (what matters first: a new kernel, Hyprland; `?` lists all, `e` leaves some out), one question, one progress line, one line when it's done. Errors, package messages and real questions always show, AUR packages show what changed in their build files before they're built, and a Flatpak that wants more access than before says so; the full output is kept in `~/.local/state/claw/`. Typed by hand, `yay`, `pacman` and `flatpak` are as they come |
-| Docker tray | a monochrome Docker whale in the tray, only while containers run (orange dot: one is unhealthy or restarting). Right-click: containers grouped by Compose project, each with its ports to open, logs, shell, live stats, pause, restart, stop, copy name/ID; whole-project logs, restart, stop; stopped containers to start or remove; stop all, lazydocker, Docker clean-up (`desk/apps/docker-tray.py`). Works with Docker started on demand (`docker.socket`): the tray never wakes Docker itself |
-| Updates icon | a quiet icon in the tray, only when updates have waited a week (`[updates] days` in `.config/desk/config.toml`) or, with an orange dot, when an update needs a restart to take effect. Click it: what's waiting (a new kernel or Hyprland first), Update now (`claw update`), Restart, Remind me tomorrow. Looks once a day, never on a metered connection, and never installs anything itself (`desk/apps/updates-tray.py`) |
-| Glass look for KDE apps | Qt / KDE apps (Dolphin, Kate, Okular, …) use the **Darkly** style (`seed/.config/darklyrc`): 10px corners like the windows, translucent menus, toolbars and tab bars, a glass Dolphin sidebar and view with solid text; pictures and video stay solid. Their colours follow the wallpaper (`desk/theme/theme-qt.py`, see Notes): neutral greys, and a grey accent (selection, focus rings, checkboxes, links). Tweak it in Darkly Settings (`darkly-settings6`). GTK 3 and the tray's menus get the same glass from `seed/.config/gtk-3.0/gtk.css`; Hyprland blurs behind them all |
+| Packages | one command for Arch, the AUR and Flathub (`claw`, `steppe/tools/claw`), with fish abbreviations (`conf.d/abbr.fish`): `i firefox` installs, `u` updates everything (Flatpak too; `u discord` only that one, for AUR packages and Flatpaks), `r firefox` removes it and what only it needed, `s screenshot` searches names and descriptions. Written out they are `claw install`, `update`, `remove` and `search`. `i` or `s` alone opens the browser: installed ones dotted, AUR ones by popularity with out-of-date or unmaintained ones marked, and beside it the details (for Flatpaks: who publishes it, installs a month, what it can reach). Enter installs, Ctrl+X removes, Tab marks several, Ctrl+F switches the source, the last being what you installed yourself, biggest first (`r` alone opens there). yay, pacman and flatpak do the work out of sight (`steppe/lib/claw`): a short plan (what matters first: a new kernel, Hyprland; `?` lists all, `e` leaves some out), one question, one progress line, one line when it's done. Errors, package messages and real questions always show, AUR packages show what changed in their build files before they're built, and a Flatpak that wants more access than before says so; the full output is kept in `~/.local/state/claw/`. Typed by hand, `yay`, `pacman` and `flatpak` are as they come |
+| Docker tray | a monochrome Docker whale in the tray, only while containers run (orange dot: one is unhealthy or restarting). Right-click: containers grouped by Compose project, each with its ports to open, logs, shell, live stats, pause, restart, stop, copy name/ID; whole-project logs, restart, stop; stopped containers to start or remove; stop all, lazydocker, Docker clean-up (`steppe/apps/docker-tray.py`). Works with Docker started on demand (`docker.socket`): the tray never wakes Docker itself |
+| Updates icon | a quiet icon in the tray, only when updates have waited a week (`[updates] days` in `.config/steppe/config.toml`) or, with an orange dot, when an update needs a restart to take effect. Click it: what's waiting (a new kernel or Hyprland first), Update now (`claw update`), Restart, Remind me tomorrow. Looks once a day, never on a metered connection, and never installs anything itself (`steppe/apps/updates-tray.py`) |
+| Glass look for KDE apps | Qt / KDE apps (Dolphin, Kate, Okular, …) use the **Darkly** style (`seed/.config/darklyrc`): 10px corners like the windows, translucent menus, toolbars and tab bars, a glass Dolphin sidebar and view with solid text; pictures and video stay solid. Their colours follow the wallpaper (`steppe/theme/theme-qt.py`, see Notes): neutral greys, and a grey accent (selection, focus rings, checkboxes, links). Tweak it in Darkly Settings (`darkly-settings6`). GTK 3 and the tray's menus get the same glass from `seed/.config/gtk-3.0/gtk.css`; Hyprland blurs behind them all |
 | Headphone handoff | Bluetooth headphones take the sound the moment they connect (playing audio moves over); when they disconnect, all media pauses so nothing carries on out of the speakers (which stay muted while the headphones are the output, so there's no blip). HDMI and docks are left alone; switch off in the command palette |
 | Notification digest | after Do Not Disturb (on for a minute or more), one notification sums up what came in, by app with each app's latest title (“While you were away: 6 Slack, 2 Mail”); Open shows the notification centre. Nothing is kept on disk; switch off in the command palette |
 | Shelf | drag a file to the right screen edge and a tray slides out to park it; gather more from anywhere, then drag them out (one, or all from the handle) into any app. Super+K opens it; right-click a file to open it, show it in its folder, copy it or send it to your phone. Files are only referenced, never moved |
 | Downloads | when a download finishes in ~/Downloads, one quiet notification offers Open, Show in folder and Put on shelf (the tray peeks out so you see it land); files arriving together share one notification. Partial files, hidden files and files you move in yourself are ignored; switch off in the command palette |
-| Night light schedule | the screen turns warm (4500 K, hyprsunset) at 19:00 and back at 07:00; switching it by hand holds until the next change-over. Times and warmth at the top of `desk/actions/night-light.sh` |
+| Night light schedule | the screen turns warm (4500 K, hyprsunset) at 19:00 and back at 07:00; switching it by hand holds until the next change-over. Times and warmth at the top of `steppe/actions/night-light.sh` |
 | Stay awake on calls | while any app uses the microphone (a Discord, Meet or Zoom call), the screen doesn't dim, lock, blank or suspend; the idle timers resume when the mic is let go (`mic-awake.py`, an idle inhibitor hypridle honours) |
-| Auto power mode and caffeine | both pills get a fourth option, Auto, next to their usual modes. On Auto the charger decides: plugged in = Performance and caffeine Awake (locks at 15 min instead of 5); on battery = Balanced and Off; below 30% = Power saver (and the screen at 60 Hz, see Refresh rate). The pill shows "Auto" with the icon of what it picked; any other mode is left alone. Settings: `[power_plan]` in `.config/desk/config.toml` (`power-plan.py`) |
-| Refresh rate | right-click the power mode pill, or "Refresh rate" in the command palette: Auto, Variable, or one of the built-in screen's own rates (`desk refresh-rate`). Auto uses the highest rate, and 60 Hz below 30% battery. Variable slows the screen down when little moves; some panels flicker with it, so Auto leaves it out unless `auto_variable = true` in `[power_plan]` (`.config/desk/config.toml`), which uses it on battery. The choice doesn't depend on the power mode and survives restarts. Only a change to or from a fixed lower rate blanks the screen for a moment. External monitors aren't touched (`vrr = 0` in `hyprland.lua`) |
+| Auto power mode and caffeine | both pills get a fourth option, Auto, next to their usual modes. On Auto the charger decides: plugged in = Performance and caffeine Awake (locks at 15 min instead of 5); on battery = Balanced and Off; below 30% = Power saver (and the screen at 60 Hz, see Refresh rate). The pill shows "Auto" with the icon of what it picked; any other mode is left alone. Settings: `[power_plan]` in `.config/steppe/config.toml` (`power-plan.py`) |
+| Refresh rate | right-click the power mode pill, or "Refresh rate" in the command palette: Auto, Variable, or one of the built-in screen's own rates (`steppe refresh-rate`). Auto uses the highest rate, and 60 Hz below 30% battery. Variable slows the screen down when little moves; some panels flicker with it, so Auto leaves it out unless `auto_variable = true` in `[power_plan]` (`.config/steppe/config.toml`), which uses it on battery. The choice doesn't depend on the power mode and survives restarts. Only a change to or from a fixed lower rate blanks the screen for a moment. External monitors aren't touched (`vrr = 0` in `hyprland.lua`) |
 | Hot corners | rest the pointer in a corner: overview (top-left), notification centre (top-right), Spotlight (bottom-left); never in fullscreen; switch off in the command palette |
 | Pallas cat | its own package, [manul](https://github.com/ameyodas/manul): setup.sh clones it to `~/dev/personal/manul` and runs its `install.sh` (links `~/.local/bin/manul` and `manul.service`); this repo only wires it in (hypridle, Hyprland rules, palette and voice). A small, fat pixel Pallas cat that lives on workspace 5, on top of your windows: walks their top edges, hops between them, falls when its window closes, sits and washes its face, yawns, loafs, naps with its tail as a scarf when you're away (hypridle) and wakes with a stretch; perks up at notifications, bobs to music, its eyes follow the pointer around the screen. Hover to make it happy and see a little card with its name, mood and the weather; click to pet (three quick pets: belly up); drag to carry it, fling it and it flies, bonks off the screen edges and lands dizzy. It rides a window you move (bracing itself) and falls with a "!" when its window closes. Now and then a moth flutters in: it stalks, wiggles, pounces, and usually misses. Weather (Open-Meteo, your timezone's city or one you set): puffs up in the cold, goes under a window in rain or snow, flops flat in the heat. Say "(its name), come here" by voice: come, treat, play, nap, wake up, pet, moth. Hidden in fullscreen and while screen sharing; on/off in the command palette (`MANUL_WORKSPACE` to move a test cat). Right-click it (or "Pallas cat settings" in the palette) for its settings: live preview and moods, pet / come here / treat / nap / hide, which workspaces or follow you, energy, sleep, reactions, quiet hours, hiding in calls, size, coats (classic, winter, seasonal, wallpaper), collar, Santa hat, play chase and tricks, its name, stats and diary (`manul settings`) |
 | SDDM login screen | Glass theme: same blurred wallpaper, clock and password pill as the lock screen. Untick if you use another login manager |
 | Boot splash | Plymouth: the Arch logo and a spinner while booting. Adds the `plymouth` hook and `quiet splash` (GRUB is edited for you) |
 | Google Drive mount | rclone at `~/drive` (off by default; needs `rclone config`). The mount itself is `~/.drive` and `~/drive` links to it: GVfs's disk monitor, which the GTK file dialog waits for, skips mounts in dot folders, so a slow Google Drive never holds up the first file dialog after boot |
 
-Your ticks are saved (`~/.local/state/dotfiles-setup/features`) and reused on re-runs and
+Your ticks are saved (`~/.local/state/steppe/setup-features`) and reused on re-runs and
 with `--yes`. To change them later: `./setup.sh --step 2`, then steps 4–6 and 11. Unticking a
 feature turns its service off in step 11; its packages stay installed.
 In the package lists, `@feature` after a package marks which feature it belongs to.
@@ -95,27 +99,27 @@ Then reboot, pick **Hyprland** at the login screen, and press **Super+/** for ev
 ## Layout
 
 ```
-dotfiles/
+steppe/
 ├── .config/            linked into ~/.config, one symlink per entry
 │   ├── hypr/           Hyprland (hyprland.lua + modules/), hyprlock, hypridle, keybinds.json
-│   ├── desk/           config.toml: the scripts' settings (night light, sounds, battery, hot corners…)
+│   ├── steppe/         config.toml: the scripts' settings (night light, sounds, battery, hot corners…)
 │   ├── waybar/  swaync/  swayosd/  rofi/        bar, notification centre, OSD, bar menus
 │   ├── kitty/  fish/  starship.toml  tmux/  nvim/  yazi/  btop/  fastfetch/  wezterm/  zed/  …
 │   ├── herdr-app/  herdr-core/   Herdr: glass layout, settings, shell (the rest is Herdr's own
 │   │                   state, ignored by herdr-app/.gitignore; its theme is generated by theme-herdr.py)
 │   ├── systemd/user/   user services (linked file by file)
 │   └── environment.d/  session environment (GTK_THEME)
-├── desk/               every script of the desktop, run as `desk NAME` (see desk/README.md):
+├── steppe/             every script of the desktop, run as `steppe NAME` (see steppe/README.md):
 │   ├── actions/  apps/  daemons/  bar/  menus/  theme/  tools/     by what they are
-│   ├── lib/            shared code: desklib (paths, settings), theme_css (the card look), menu-lib.sh…
-│   └── desk            the dispatcher: ~/.local/bin/desk (walset, tidy, snip, claw get their own names)
+│   ├── lib/            shared code: steppelib (paths, settings), theme_css (the card look), menu-lib.sh…
+│   └── steppe          the dispatcher: ~/.local/bin/steppe (walset, tidy, snip, claw get their own names)
 ├── .local/share/icons/ icons the bar asks for by name (the tray's music note)
 ├── seed/               theme files that are copied, not linked (see below)
 ├── packages/           pacman.txt, aur.txt, flatpak.txt: everything the desktop needs
 ├── system/             installed outside your home: pacman settings (step 3), SDDM theme + config, Plymouth theme (step 10)
 ├── wallpapers/         the wallpapers (the picker and walset read them right here)
 ├── screenshots/        the picture at the top of this file
-├── VERSION             the dotfiles' version (each release is also a vX.Y.Z git tag)
+├── VERSION             Steppe's version (each release is also a vX.Y.Z git tag)
 └── setup.sh
 ```
 
@@ -127,19 +131,19 @@ apps write their own entries into `~/.config/autostart`, which would silently tu
 into a plain file. Change the theme with nwg-look, then copy the files back into `seed/` to keep them.
 
 **Scripts.** Everything that runs (widgets, cards, menus, bar modules, services, the theme
-writers) is in `desk/`, grouped by what it is, and runs as `desk NAME`: keybinds, the bar, swaync,
+writers) is in `steppe/`, grouped by what it is, and runs as `steppe NAME`: keybinds, the bar, swaync,
 units and the scripts themselves never use a file path, so a script can move or be rewritten without
-touching its callers. [desk/README.md](desk/README.md) lists every command, what it does and what
-runs it (generated: `desk --index`); `desk --list` prints the same. `desk --check` lints them all,
-and the pre-push hook runs it. Their settings are in `.config/desk/config.toml`.
+touching its callers. [steppe/README.md](steppe/README.md) lists every command, what it does and what
+runs it (generated: `steppe --index`); `steppe --list` prints the same. `steppe --check` lints them all,
+and the pre-push hook runs it. Their settings are in `.config/steppe/config.toml`.
 
 **Generated, not stored.** Colours live in `~/.cache/wal/` and are regenerated from the
 wallpaper by `walset` (Super+W), which also writes the window-border tint
-(`desk/theme/theme-border.py`), the Qt / GTK colour scheme (`desk/theme/theme-qt.py`), the
-design values every menu, card and panel reads (`desk/theme/theme-design.py` -> `~/.cache/theme/`,
+(`steppe/theme/theme-border.py`), the Qt / GTK colour scheme (`steppe/theme/theme-qt.py`), the
+design values every menu, card and panel reads (`steppe/theme/theme-design.py` -> `~/.cache/theme/`,
 also made at login) and the lock-screen wallpaper. Step 8 of the setup creates them
 the first time. The bar's Wi-Fi signal and volume-level icons are a small font (`~/.local/share/fonts/WifiLevels.ttf`)
-built from Tabler's Wi-Fi and speaker icons by `desk/theme/wifi-font.py`; step 7 builds it.
+built from Tabler's Wi-Fi and speaker icons by `steppe/theme/wifi-font.py`; step 7 builds it.
 
 **Icons.** Everything outside the terminal draws its icons from [Tabler](https://tabler.io/icons)
 (`ttf-tabler-icons`): the bar, notification centre, rofi menus, the island, the widgets, the lock and
@@ -158,7 +162,7 @@ relative to its own file.
 | Keys | |
 |---|---|
 | Super+Space | Spotlight. Nothing typed: your pinned apps as a row of icons (Ctrl+1-9; pin or unpin from an app's options), recent picks (Delete removes one, Clear beside the heading empties it), then all apps A to Z. Typing: one list of apps (an open one says "Switch to"), files and actions, ranked by what you pick; `=` calculator (qalc), `>` actions (set-once settings and the cat's commands sit behind "Settings…" and the cat's own entry; typing still finds them), `!` a shell command in a floating terminal, `~` or `/` browse folders (Tab completes), `?` ask Claude, `@` search a site (`@yt`, `@gh`, `@w`, `@maps`, `@r`, `@aw`, `@aur`; `@` and a space: the web only), `#` projects, `ssh ` hosts (each prefix becomes a chip in the box; Backspace on an empty box leaves it), and a DuckDuckGo row (first when nothing here matches well) with DuckDuckGo's or Wikipedia's answer, a picture and suggestions; Ctrl+Enter on it goes to the first result, Shift+Enter asks Claude instead. A preview on the right (images, video, PDF, text, folders; Shift+Space makes it big) with what you can do with the row at its foot (the same list as Tab or a right-click); Esc clears then closes |
-| Super+. | characters: emoji (with a remembered skin tone), kaomoji (`desk/apps/chars/kaomoji.tsv`, add your own), symbols (arrows, maths, currency, typography, keyboard keys, Greek, marks, box drawing) and any Unicode character by name; recent first, type to search; Enter puts it into the app you were in (pasted, so Slack and other Chromium apps take emoji; your clipboard comes back), Shift+Enter copies |
+| Super+. | characters: emoji (with a remembered skin tone), kaomoji (`steppe/apps/chars/kaomoji.tsv`, add your own), symbols (arrows, maths, currency, typography, keyboard keys, Greek, marks, box drawing) and any Unicode character by name; recent first, type to search; Enter puts it into the app you were in (pasted, so Slack and other Chromium apps take emoji; your clipboard comes back), Shift+Enter copies |
 | Super+; | snippets, shorthands, generators and transforms, typed into whatever window is focused (so they work over SSH, in containers and web consoles too). A card like the clipboard's: the list on the left, on the right exactly what will be typed (Ctrl+E edits it first). Groups across the top, Ctrl+Tab switches. **Snippets**: saved texts with placeholders (`{date}` 21/12/2026, `{time}` 1:09 AM, `{clip}`, `{branch}`, `{cursor}` where the cursor ends up…) in `.config/hypr/snippets.toml`, private ones in the git-ignored `snippets.local.toml`. **Shorthands**: the fish abbreviations (`gs` → `git status -sb`…), one list for both. **Generators**: UUID v4/v7, ULID, Nano ID, secret keys, hex tokens, passwords, Fernet keys, timestamps, a free port, local IP, lorem ipsum, a command's output (a box in the card: Enter runs it, Enter again pastes); secrets are hidden until you reveal them, Ctrl+R makes a new value, and they stay out of clipboard history. **Transforms**: the clipboard, or the text selected in your app (Ctrl+L; pasting replaces the selection), reshaped, each row showing its result live: case (upper, title, camel, snake, kebab, slug…), lines (trim, one line, sort, unique…), encodings (base64, URL, HTML, JSON string, hex), JSON pretty / one line / sorted, JWT decode with its dates, Unix time ↔ dd/mm/yyyy, a URL's query, MD5 / SHA-1 / SHA-256, reply quote, code block, links without tracking parameters, plain ASCII, and every link or email pulled out. Enter pastes, Shift+Enter copies, Ctrl+Shift+E opens the file |
 | Super+Enter / Super+` | terminal, opened in the folder you're working in (the focused terminal's, including tmux and nvim, or the project open in Windsurf / VS Code; else home) / drop-down terminal |
 | Super+arrows / Super+Ctrl+←→ | focus windows / previous or next workspace |
@@ -190,8 +194,8 @@ relative to its own file.
 The bar's right side is four islands: connections (Wi-Fi, Bluetooth), power (battery, power mode,
 caffeine), levels (brightness, volume) and apps (tray, notifications), then the power button. The
 tray icons hide behind a small `‹`; hover it and they slide out. When an icon appears there, they
-slide out by themselves for 4 seconds (`desk/lib/tray-reveal.c`, a small waybar plugin built by
-`desk tray-reveal`; `seconds` is in waybar's config). The old one-pill-per-module bar is in
+slide out by themselves for 4 seconds (`steppe/lib/tray-reveal.c`, a small waybar plugin built by
+`steppe tray-reveal`; `seconds` is in waybar's config). The old one-pill-per-module bar is in
 git tag `v1.5.0` (`git checkout v1.5.0 -- .config/waybar`).
 
 Every bar item follows one rule: click does the main thing or opens a quick menu, right-click opens
@@ -201,12 +205,12 @@ these hints.
 | Item | Click | Right-click | Scroll | Middle-click |
 |---|---|---|---|---|
 | Wi-Fi | networks menu | connections | | |
-| Bluetooth | devices menu (`desk/menus/bluetooth.sh`): connect / disconnect, battery, off | KDE Bluetooth settings | | |
+| Bluetooth | devices menu (`steppe/menus/bluetooth.sh`): connect / disconnect, battery, off | KDE Bluetooth settings | | |
 | Battery | time left | | | |
 | Power mode | next mode | | up: more power, down: less | |
 | Caffeine | next mode | off | | |
 | Brightness | night light | night light | brightness | |
-| Volume | mute | sound menu (`desk/menus/audio.sh`): output, microphone, settings | volume | |
+| Volume | mute | sound menu (`steppe/menus/audio.sh`): output, microphone, settings | volume | |
 | Notifications | centre | Do Not Disturb | | clear all |
 | Clock | the date as well | the whole year | month | back to today |
 | Window title (app icon, title, dimmed app name) | window menu (float, pin, move, hide, close) | | | close the window |
@@ -220,7 +224,7 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
 
 - Num Lock: when the desktop presses keys for you (pasting from the clipboard card, snippets or the character
   picker, the mouse's back/forward buttons, Ctrl+Q), Hyprland tells the app Num Lock is off and never says
-  otherwise, so the number pad typed arrows until you toggled Num Lock. `desk relock` runs right after and
+  otherwise, so the number pad typed arrows until you toggled Num Lock. `steppe relock` runs right after and
   steps the keyboard to its next layout and back, which makes Hyprland send the real state; that's why
   hyprland.lua lists a single layout twice (`us,us`, identical copies).
 - Motion: no bounce anywhere. Opening takes 300 ms with a quick start and a soft landing ("arrive"),
@@ -235,27 +239,27 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   one of their kind (`-h string:x-canonical-private-synchronous:<kind>`); critical ones stay.
 - Launcher-like tools are cards, not windows: Spotlight, characters, projects, clipboard (Super+V), snippets (Super+;),
   wallpapers (Super+W), Ask Claude (Super+A) and the keyboard window (Super+/) are overlay layers made by
-  `desk/lib/theme_css.LayerCard`: the same frame, place, motion and click-outside-closes.
+  `steppe/lib/theme_css.LayerCard`: the same frame, place, motion and click-outside-closes.
 - Every menu and card behaves the same: its key (or bar pill) again closes it; Esc clears the
   search, then goes back, then closes; Enter is the main action, Ctrl+Enter the alternative,
   Shift+Enter copies; right-click or the Menu key shows the options (`theme_css.popover_menu`);
   a click outside closes it (rofi too: Spotlight puts a click-catcher under an open rofi menu);
   search is fuzzy; footers read "Enter open  ·  Esc close"; what can't be undone (shut down,
   restart, log out, closing a window, forgetting a network, deleting a note) asks once more with
-  the action in red or Cancel (`confirm` in `desk/lib/menu-lib.sh`), and Clear all / removing
+  the action in red or Cancel (`confirm` in `steppe/lib/menu-lib.sh`), and Clear all / removing
   a wallpaper need a second press.
-- One set of design values for every menu, card and panel: `desk/theme/theme-design.py` (TOKENS:
+- One set of design values for every menu, card and panel: `steppe/theme/theme-design.py` (TOKENS:
   glass and border alphas, the 18 / 12 / 8 corner scale, fonts and sizes, the 680 search and 440
   quick widths, where cards sit, the one amber and red). On each wallpaper change `walset` runs it
   and it writes them tinted by the wallpaper to `~/.cache/theme/` (rofi variables, GTK 4 and GTK 3
   stylesheets) plus the Alt+Tab theme. rofi (`rofi/theme.rasi`), the GTK widgets
-  (`desk/lib/theme_css.py`), waybar, swaync and app menus read them. Menus opened from a bar
-  pill drop down under it (`MENU_FROM_BAR=1`, `desk/lib/menu-lib.sh`); the rest sit where
+  (`steppe/lib/theme_css.py`), waybar, swaync and app menus read them. Menus opened from a bar
+  pill drop down under it (`MENU_FROM_BAR=1`, `steppe/lib/menu-lib.sh`); the rest sit where
   Spotlight does.
 - Hyprland reads `hypr/hyprland.lua` and `hypr/modules/*.lua` (0.57's Lua config). The old hyprlang
   `.conf` files are gone; they're in the git history before v1.12.0.
 - tmux plugins aren't stored here; step 12 installs TPM, which fetches them.
-- Qt / KDE and GTK colours follow the wallpaper: `desk/theme/theme-qt.py` (run by `walset` through
+- Qt / KDE and GTK colours follow the wallpaper: `steppe/theme/theme-qt.py` (run by `walset` through
   `theme-border.py`) writes the colour scheme `~/.local/share/color-schemes/Wal.colors` and applies it with
   `plasma-apply-colorscheme`, which updates `~/.config/kdeglobals` and repaints open Qt apps; KDE's
   `gtkconfig` (kded6) then rewrites `gtk-3.0/colors.css` and `gtk-4.0/colors.css` from it (GTK 3 apps
@@ -268,37 +272,37 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   (KDE apps such as Dolphin start it in the background). setup.sh empties KWin's button lists in
   `~/.config/kwinrc` (`kwriteconfig6`, only those two keys), so kded itself writes "no buttons" and Zen and
   Electron apps stay without min/max/close. It also writes its own font spelling, which
-  `desk/theme/gtk-keep.py` (started by theme-qt.py) puts back to SF Pro Text 10.
+  `steppe/theme/gtk-keep.py` (started by theme-qt.py) puts back to SF Pro Text 10.
 - **mpv** (`.config/mpv`): uosc controls that appear only near the pointer (thin seek line, seek
   thumbnails from thumbfast, right-click menu, Tab hides/shows them), the desktop's font for on-screen
   text and subtitles, no window border of its own, and it resumes where you stopped. The controls'
-  colours follow the wallpaper: `desk/theme/theme-mpv.py` (run through `theme-border.py`) writes
+  colours follow the wallpaper: `steppe/theme/theme-mpv.py` (run through `theme-border.py`) writes
   `~/.cache/wal/colors-mpv.conf`, which `mpv.conf` includes, so each newly opened mpv uses them.
-- btop's colours follow the wallpaper: `desk/theme/theme-btop.py` (run by `walset` through
+- btop's colours follow the wallpaper: `steppe/theme/theme-btop.py` (run by `walset` through
   `theme-border.py`) writes `btop/themes/wal.theme`, which is git-ignored because it's generated.
 - **Zed** is riced like the rest: glass like kitty (Hyprland's blur shows through), Hack Nerd Font for code and
   SF Pro for the UI, Vim keys with relative line numbers, and clean chrome (tabs, status bar and git gutter stay;
-  breadcrumbs, toolbar buttons and sign-in go). Its colours follow the wallpaper: `desk/theme/theme-zed.py` (run
+  breadcrumbs, toolbar buttons and sign-in go). Its colours follow the wallpaper: `steppe/theme/theme-zed.py` (run
   through `theme-border.py`) writes the "Wal" theme to `zed/themes/wal.json` (git-ignored), in Neovim's colours,
   and open windows recolour live. Settings: `.config/zed/settings.json`.
 - **fish shorthands** (`.config/fish/conf.d/abbr.fish`): `gs` `gc` `gp` `gl` `gd` `gco` `glo` … for git,
   `dc` `dcu` `dcd` `dcl` `dps` `dex` for docker, `k` for kubectl. Each expands into the full command when you
   press Space, so history keeps real commands. `abbr` lists them; Super+; offers the same list in any window.
 - **lazygit** (`lg`) and **lazydocker** (`lzd`): full-screen git and Docker, in the wallpaper's colours like
-  yazi: `desk/theme/theme-lazy.py` (run through `theme-border.py`) writes lazygit's theme to
+  yazi: `steppe/theme/theme-lazy.py` (run through `theme-border.py`) writes lazygit's theme to
   `~/.cache/theme/lazygit.yml` (fish's `LG_CONFIG_FILE` adds it to `.config/lazygit/config.yml`) and
   lazydocker's whole `~/.config/lazydocker/config.yml`.
 - **tmux** uses the terminal's 16 colours, so it follows the wallpaper like kitty; quiet status line
   (session, windows, what's running, CPU, battery).
 - **fzf, bat and man pages** use the terminal's 16 colours too (fish sets `FZF_DEFAULT_OPTS`, `BAT_THEME=ansi`,
   and `MANPAGER` shows man pages through bat).
-- **CI notifications:** after a successful `git push` (or `gp`), `desk ci-watch` waits in the background for
+- **CI notifications:** after a successful `git push` (or `gp`), `steppe ci-watch` waits in the background for
   the pushed commit's GitHub Actions runs and sends one notification, "CI passed" or "CI failed: <workflow>",
   with Open. Repos without CI stay silent (`.config/fish/conf.d/ci-notify.fish`; needs `gh` signed in).
 - **yazi** (`.config/yazi`; `y` in fish opens it, and quitting with `q` leaves the shell in the folder
   you were in, `Q` doesn't): three panes in one thin rounded frame with a wide preview (`T` gives the
   preview the full width), a small dot beside files git sees as changed and the branch on the status
-  line. Its colours follow the wallpaper: `desk/theme/theme-yazi.py` (run through `theme-border.py`) writes
+  line. Its colours follow the wallpaper: `steppe/theme/theme-yazi.py` (run through `theme-border.py`) writes
   the git-ignored `yazi/flavors/wal.yazi/flavor.toml`, with the window-border tint as the accent; each
   newly opened yazi uses it. Plugins are listed in `yazi/package.toml` and fetched by `ya pkg install`
   (step 12); `plugins/githead.yazi` is this repo's own. Keys beyond the defaults (`keymap.toml`):
@@ -316,10 +320,10 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   `wallpaper-rotate.timer`, whose interval the picker writes to a local drop-in.
 - Ask Claude (`ask-claude.service`, Super+A) runs the same way, so it opens at once; clip-actions and
   the clipboard manager start their own one-off card with the text they hand over.
-- The character picker (`desk/apps/char-picker.py`, `char-picker.service`, Super+.) too; kaomoji
+- The character picker (`steppe/apps/char-picker.py`, `char-picker.service`, Super+.) too; kaomoji
   need a Japanese font (`noto-fonts-cjk`).
 - Everything that puts text into another app (the character picker, snippets, the clipboard
-  manager's paste, Ask Claude's Replace) pastes through `desk/actions/paste.sh`: Hyprland presses
+  manager's paste, Ask Claude's Replace) pastes through `steppe/actions/paste.sh`: Hyprland presses
   Ctrl+V (Ctrl+Shift+V in terminals) with the real keyboard's keys, and the clipboard gets back what
   it had. Not `wtype`: its virtual keyboard's Ctrl+V reaches Windsurf / VS Code as Ctrl+Escape, and
   Chromium apps drop emoji typed through it.
@@ -328,7 +332,7 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   `~/.local/bin/spotlight` and `spotlight.service` into that checkout). It is resident GTK too:
   Super+Space runs `~/.local/bin/spotlight`, which only tells the running one over
   `$XDG_RUNTIME_DIR/spotlight.sock`. From this repo it uses the shared card look
-  (`desk/lib/theme_css.py`), the command palette for its actions (`desk/menus/palette.py`),
+  (`steppe/lib/theme_css.py`), the command palette for its actions (`steppe/menus/palette.py`),
   Ask Claude, the rofi menu style for SSH prompts, and its Hyprland rules (`spotlight` layer,
   `spotlight-shell` window). Its settings (Windsurf for projects, Dolphin for folders):
   `.config/spotlight/config.toml`; every key is in that repo's `config.example.toml`.
@@ -337,11 +341,11 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   `.config/hypr/snippets.local.toml` (email, phone…), without printing it. `git push --no-verify`
   skips it once.
 - nm-applet's tray icon is hidden (`seed/.config/autostart/nm-applet.desktop`): the waybar Wi-Fi
-  pill has its menu (`desk/menus/wifi.sh`). To get the tray icon back, delete
+  pill has its menu (`steppe/menus/wifi.sh`). To get the tray icon back, delete
   `~/.config/autostart/nm-applet.desktop`. Networks that need more than a password (802.1X)
   are set up in network settings.
 - **Login screen** (`system/sddm/glass`): SDDM can't read your home, so `walset` runs
-  `desk/theme/theme-login.sh`, which copies the wallpaper and the apps' accent (grey, from theme-qt.py) to
+  `steppe/theme/theme-login.sh`, which copies the wallpaper and the apps' accent (grey, from theme-qt.py) to
   `/var/lib/dotfiles-login/` (made yours by step 10); the theme reads it through `theme.conf.user`. It fades
   in from black, keeps the password field on the primary monitor, and shows the session picker only
   when the mouse is in the bottom-left corner. After editing `Main.qml`, reinstall it with
@@ -350,15 +354,15 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
 - **Boot splash** (`system/plymouth/glass`): baked into the initramfs, so after editing it re-run
   `sudo cp -r system/plymouth/glass /usr/share/plymouth/themes/ && sudo plymouth-set-default-theme -R glass`.
 - **sudo**: typed in fish, and in `claw`, it asks for the password on a screen of its own, a small card with the
-  command on it (`desk/tools/sudo-screen.py`; `command sudo` is the plain one). It hands the password to
+  command on it (`steppe/tools/sudo-screen.py`; `command sudo` is the plain one). It hands the password to
   `sudo -S` through a pipe and keeps it nowhere; the symbol for each letter is `[sudo_screen]` in
-  `.config/desk/config.toml`. sudo itself is stock. Three wrong passwords lock sudo, the lock screen and the login
+  `.config/steppe/config.toml`. sudo itself is stock. Three wrong passwords lock sudo, the lock screen and the login
   for 10 minutes, and Linux counts a Ctrl+C at sudo's own prompt as wrong too; on this screen cancelling is free
   until a password was wrong, and it says when sudo is locked and until when.
 - **pacman** (`system/pacman`): colours, 10 downloads at once, the mirror list refreshed weekly from fast
   mirrors in one country (`reflector.conf`; step 3 asks for yours), and a line after an update that needs a restart or
   left config files to merge, also with plain `sudo pacman`. Root reads these, so they're copies in `/etc`:
-  after editing one, run `sudo system/pacman/install.sh` (`desk --check` tells you when a copy is old).
+  after editing one, run `sudo system/pacman/install.sh` (`steppe --check` tells you when a copy is old).
   `/etc/pacman.conf` only gets one `Include` line; the files as they were are beside them as `*.before-dotfiles`.
   AUR builds use every CPU thread and make no `-debug` packages (`.config/pacman/makepkg.conf`).
 - **Workspace overview** (`hypr/modules/overview.lua`): Hyprspace is compiled against your Hyprland; after a

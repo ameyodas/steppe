@@ -8,7 +8,7 @@
 --
 -- Where the binds are:
 --   ~/.config/hypr/keybinds.json   the plain ones (a command or a dispatcher). Edit them there or in
---                                  the keyboard window (Super+/, desk/apps/keybinds.py).
+--                                  the keyboard window (Super+/, steppe/apps/keybinds.py).
 --   below                          the ones that are code: Lua functions, the workspace loop, Hex.
 -- Every bind has a description, so `hyprctl binds -j`, the cheat sheet and the palette all show it.
 local mainMod = "SUPER"
@@ -67,7 +67,7 @@ else
     -- keep a way in to fix it: a terminal and the keyboard window
     notify(err .. "\nOnly Super+Enter and Super+/ are bound.")
     hl.bind(key("RETURN"), exec("kitty"), { description = "Terminal" })
-    hl.bind(key("slash"), exec("~/.local/bin/desk keybinds"), { description = "Keyboard shortcuts" })
+    hl.bind(key("slash"), exec("~/.local/bin/steppe keybinds"), { description = "Keyboard shortcuts" })
 end
 
 -- Key capture for the keyboard window: while it records a new shortcut, Hyprland is put in this
@@ -95,9 +95,9 @@ hl.bind(key("grave"), function()
 end, { description = "Drop-down terminal" })
 
 
--- Voice commands: hold Super+G, speak, let go (desk/actions/voice.sh; Hex transcribes)
-hl.bind(key("G"), exec("~/.local/bin/desk voice start"), { description = "Voice command (hold and speak)" })
-hl.bind(key("G"), exec("~/.local/bin/desk voice stop"), { release = true, description = "Voice command (hold and speak)" })
+-- Voice commands: hold Super+G, speak, let go (steppe/actions/voice.sh; Hex transcribes)
+hl.bind(key("G"), exec("~/.local/bin/steppe voice start"), { description = "Voice command (hold and speak)" })
+hl.bind(key("G"), exec("~/.local/bin/steppe voice stop"), { release = true, description = "Voice command (hold and speak)" })
 
 hl.bind(key("CTRL + up"), require("modules.overview").toggle,
     { description = "Workspace overview (drag windows between workspaces)" })
@@ -115,10 +115,10 @@ end
 -- ignore those buttons. Turn them into the universal Alt+Left / Alt+Right for the
 -- focused window instead. Terminals are skipped: there Alt+arrows jump words.
 local nav_skip = { ["kitty"] = true, ["kitty-scratch"] = true, ["kitty-btop"] = true, ["com.mitchellh.ghostty"] = true, ["org.wezfurlong.wezterm"] = true }
--- send_shortcut leaves the app thinking Num Lock is off (desk/actions/relock.sh puts it back)
+-- send_shortcut leaves the app thinking Num Lock is off (steppe/actions/relock.sh puts it back)
 local function shortcut(opts)
     hl.dispatch(hl.dsp.send_shortcut(opts))
-    hl.dispatch(hl.dsp.exec_cmd("~/.local/bin/desk relock"))
+    hl.dispatch(hl.dsp.exec_cmd("~/.local/bin/steppe relock"))
 end
 local function nav(dir)
     return function()
@@ -131,7 +131,7 @@ end
 hl.bind("mouse:278", nav("Left"),  { description = "Back (Alt+Left)" })
 hl.bind("mouse:277", nav("Right"), { description = "Forward (Alt+Right)" })
 
--- Ctrl+Q quits a whole app (every Zen / Windsurf / Claude window), so ask first when it has more than one, with an option to close only this window (desk quit-app).
+-- Ctrl+Q quits a whole app (every Zen / Windsurf / Claude window), so ask first when it has more than one, with an option to close only this window (steppe quit-app).
 -- Ctrl+Shift+Q quits straight away. Terminals keep both keys for themselves (same list as above).
 local function quit(ask)
     return function()
@@ -141,7 +141,7 @@ local function quit(ask)
         if nav_skip[w.class] then
             shortcut({ mods = ask and "CTRL" or "CTRL SHIFT", key = "Q", window = to })
         elseif ask then
-            hl.dispatch(hl.dsp.exec_cmd("~/.local/bin/desk quit-app " .. w.address))
+            hl.dispatch(hl.dsp.exec_cmd("~/.local/bin/steppe quit-app " .. w.address))
         else
             shortcut({ mods = "CTRL", key = "Q", window = to })
         end
@@ -169,6 +169,6 @@ local function popup_window(class, size)
     hl.window_rule(r)
 end
 -- (Super+V clipboard, Super+A Ask Claude, Super+W wallpapers and Super+/ keyboard are cards now,
---  like Spotlight: desk/lib/theme_css.LayerCard. The cat's settings is a window you work in for a while)
+--  like Spotlight: steppe/lib/theme_css.LayerCard. The cat's settings is a window you work in for a while)
 popup_window("^dev\\.ameyo\\.ManulSettings$",    "920 620") -- Pallas cat settings (right-click the cat)
 popup_window("^spotlight-shell$",                "1000 600") -- Spotlight's "!": a command in a terminal

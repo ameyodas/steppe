@@ -4,7 +4,7 @@ PartOf=graphical-session.target
 After=graphical-session.target swaync.service
 
 [Service]
-ExecStart=%h/.local/bin/desk island
+ExecStart=%h/.local/bin/steppe island
 # give swaync its own pop-ups back
 ExecStopPost=-/usr/bin/swaync-client -Ir island
 Restart=on-failure

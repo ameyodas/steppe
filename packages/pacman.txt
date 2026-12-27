@@ -48,12 +48,12 @@ neovim                    @dev
 yazi                      @dev
 ouch                      @dev        # yazi: compress the selection (C)
 glow                      @dev        # yazi: Markdown previews
-github-cli                @dev        # gh: CI notifications after git push (desk ci-watch)
+github-cli                @dev        # gh: CI notifications after git push (steppe ci-watch)
 mediainfo                 @dev        # yazi: audio / video details in the preview
 btop
 fastfetch
 wezterm                   @dev        # second terminal (config kept in .config/wezterm)
-zed                       @dev        # editor (config in .config/zed; colours from the wallpaper, desk theme-zed)
+zed                       @dev        # editor (config in .config/zed; colours from the wallpaper, steppe theme-zed)
 
 ## Screenshots, recording, OCR, clipboard
 grim                      @capture
@@ -76,7 +76,7 @@ python-cairo              @widget     # drawing in the desktop widget (sysmon-wi
 gtk4
 libadwaita                # wrapping row of mouse/media keys in the keyboard window (Super+/)
 gtk4-layer-shell          # puts Spotlight, the cards and the desktop widget on their layers
-python-fonttools          # builds the bar's Wi-Fi and volume icons (desk/theme/wifi-font.py)
+python-fonttools          # builds the bar's Wi-Fi and volume icons (steppe/theme/wifi-font.py)
 
 ## System: network, bluetooth, power, audio, devices
 networkmanager
@@ -115,7 +115,7 @@ stow
 ## Look: themes, fonts, cursor tooling
 breeze                    # Qt widget style + colours (kdeglobals)
 breeze-gtk                # GTK theme Breeze-Dark
-plasma-workspace          # plasma-apply-colorscheme: Qt colours from the wallpaper (desk/theme/theme-qt.py)
+plasma-workspace          # plasma-apply-colorscheme: Qt colours from the wallpaper (steppe/theme/theme-qt.py)
 kde-gtk-config            # kded's gtkconfig: copies those colours to GTK (gtk-3.0/4.0 colors.css)
 nwg-look                  # GTK settings tool (writes the seed/ files)
 xsettingsd

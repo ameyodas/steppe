@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
-#  Ameyo's dotfiles: interactive setup
+#  Steppe: interactive setup
 #  Takes a fresh Arch Linux install (base system + a user with sudo + network)
 #  to the full Hyprland desktop in this repo. Step 2 lets you tick which optional
 #  features you want; every later step only does what those choices need.
@@ -14,8 +14,8 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
-CHOICES="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles-setup/features"   # your ticks, reused on re-runs
+BACKUP="$HOME/.steppe-backup/$(date +%Y%m%d-%H%M%S)"
+CHOICES="${XDG_STATE_HOME:-$HOME/.local/state}/steppe/setup-features"   # your ticks, reused on re-runs
 DRY=0 YES=0 ONLY=""
 
 # ── optional features ────────────────────────────────────────────────────────
@@ -36,7 +36,7 @@ FEATURES=(
     "sounds|on|System sounds|notifications, volume, screenshots, charger, USB, login (Ocean sound theme)"
     "handoff|on|Headphone handoff|Bluetooth headphones take the sound when they connect; media pauses when they go"
     "digest|on|Notification digest|after Do Not Disturb: one summary of what came in, by app"
-    "nightsched|on|Night light schedule|warmer screen from 19:00 to 07:00 (times in desk/actions/night-light.sh)"
+    "nightsched|on|Night light schedule|warmer screen from 19:00 to 07:00 (times in steppe/actions/night-light.sh)"
     "micawake|on|Stay awake on calls|no dimming, locking or screen-off while an app uses the microphone"
     "powerplan|on|Auto power mode and caffeine|an Auto option on both pills: the charger picks the mode (plugged in: Perf, Awake, locks at 15 min)"
     "corners|on|Hot corners|pointer into a corner: overview (top-left), notifications (top-right), Spotlight (bottom-left)"
@@ -343,7 +343,7 @@ step_7() {
     say "Symlinks every config to this repo, so editing either place edits both:"
     say "  .config/*          -> ~/.config/*         (Hyprland, waybar, rofi, swaync, kitty, fish, …)"
     say "  .config/systemd/…  -> ~/.config/systemd/… (one link per unit, so enablement links stay put)"
-    say "  desk/              -> ~/.local/share/desk, and the commands desk, walset, tidy, snip, claw in ~/.local/bin"
+    say "  steppe/              -> ~/.local/share/steppe, and the commands steppe, walset, tidy, snip, claw in ~/.local/bin"
     say "  .local/share/icons/* -> ~/.local/share/icons/* (tray icons the bar uses by name)"
     say "  Spotlight          -> its own repo (${SPOTLIGHT_DIR/#$HOME/\~}), linked by its install.sh"
     on manul && say "  Pallas cat         -> its own repo (${MANUL_DIR/#$HOME/\~}), linked by its install.sh"
@@ -363,22 +363,28 @@ step_7() {
     while IFS= read -r -d '' item; do
         link "$item" "$HOME/${item#$REPO/}"
     done < <(find "$REPO/.config/systemd" -type f -print0)
-    # the desktop's scripts (desk/): one `desk NAME` command runs them all; the ones you type get their own name
-    link "$REPO/desk" "$HOME/.local/share/desk"
-    link "$REPO/desk/desk" "$HOME/.local/bin/desk"
-    link "$REPO/desk/theme/walset" "$HOME/.local/bin/walset"
-    for item in "$REPO"/desk/tools/*; do
+    # the desktop's scripts (steppe/): one `steppe NAME` command runs them all; the ones you type get their own name
+    link "$REPO/steppe" "$HOME/.local/share/steppe"
+    link "$REPO/steppe/steppe" "$HOME/.local/bin/steppe"
+    # Steppe was "desk" until v3.17: the old names still work, and what it remembered moves along
+    link "$REPO/steppe/steppe" "$HOME/.local/bin/desk"
+    link "$REPO/steppe" "$HOME/.local/share/desk"
+    local state="${XDG_STATE_HOME:-$HOME/.local/state}"
+    if [ -d "$state/desk" ] && [ ! -e "$state/steppe" ]; then qrun mv "$state/desk" "$state/steppe"; fi
+    link "$REPO/steppe/theme/walset" "$HOME/.local/bin/walset"
+    for item in "$REPO"/steppe/tools/*; do
         [[ $item == *.py ]] || link "$item" "$HOME/.local/bin/$(basename "$item")"     # *.py: run by other scripts
     done
-    # links left from before desk/ (scripts that moved or were merged)
+    # links left from before steppe/ (scripts that moved or were merged)
     for item in "$HOME"/.local/bin/{bluetooth-toggle,pkg}; do
         if [ -L "$item" ] && [[ $(readlink "$item") == "$REPO"/* ]] && [ ! -e "$item" ]; then qrun rm "$item"; fi
     done
-    # yay's own config moved into claw (desk/lib/claw/config): plain yay is as it comes
-    item="$HOME/.config/yay"
-    if [ -L "$item" ] && [[ $(readlink "$item") == "$REPO"/* ]] && [ ! -e "$item" ]; then qrun rm "$item"; fi
+    # configs that moved: yay's is claw's now (steppe/lib/claw/config), desk's is steppe's
+    for item in "$HOME"/.config/{yay,desk}; do
+        if [ -L "$item" ] && [[ $(readlink "$item") == "$REPO"/* ]] && [ ! -e "$item" ]; then qrun rm "$item"; fi
+    done
     # this repo is the only source: drop links into the retired scripts repo (~/dev/personal/scripts),
-    # whose scripts now live in desk/ here or were retired
+    # whose scripts now live in steppe/ here or were retired
     for item in "$HOME"/.local/bin/*; do
         if [ -L "$item" ] && [[ $(readlink "$item") == */personal/scripts/* ]]; then
             qrun rm "$item"
@@ -442,11 +448,11 @@ step_8() {
     fi
     # The bar's Wi-Fi signal and volume-level icons (WifiLevels font), built from the Nerd Font
     if python3 -c "import fontTools" 2>/dev/null && [ -f /usr/share/fonts/TTF/JetBrainsMonoNerdFontPropo-Regular.ttf ]; then
-        run "$REPO/desk/desk" wifi-font >/dev/null && ok "bar icons built (WifiLevels font: Wi-Fi signal, volume levels)"
+        run "$REPO/steppe/steppe" wifi-font >/dev/null && ok "bar icons built (WifiLevels font: Wi-Fi signal, volume levels)"
     else warn "python-fonttools or the JetBrainsMono Nerd Font is missing (step 4); the Wi-Fi and volume icons are missing until you re-run step 8."; fi
     # The waybar plugin that opens the tray for a few seconds when an icon appears in it
     if have cc && pkg-config --exists gtk+-3.0 2>/dev/null; then
-        run "$REPO/desk/desk" tray-reveal >/dev/null && ok "tray plugin built (the tray opens when an icon appears)"
+        run "$REPO/steppe/steppe" tray-reveal >/dev/null && ok "tray plugin built (the tray opens when an icon appears)"
     else warn "gcc or GTK 3 is missing (steps 3 and 4); the tray opens on hover only until you re-run step 8."; fi
     if have fc-cache; then run fc-cache -f >/dev/null && ok "font cache refreshed"; fi
 }
@@ -472,9 +478,9 @@ step_9() {
     fi
     run wal -q -n -i "$wp" && ok "palette generated from $(basename "$wp")"
     # theme-border.py writes the window-border tint, the btop, yazi, lazygit, lazydocker and Zed themes (theme-btop.py, theme-yazi.py, theme-lazy.py, theme-zed.py) and the Qt / GTK colours (theme-qt.py)
-    run "$REPO/desk/desk" theme-border >/dev/null && ok "border tint, btop, yazi and Zed themes, Qt / GTK colours generated"
+    run "$REPO/steppe/steppe" theme-border >/dev/null && ok "border tint, btop, yazi and Zed themes, Qt / GTK colours generated"
     # the design values every menu, card and panel reads (rofi, GTK widgets, bar, notifications, Alt+Tab)
-    run "$REPO/desk/desk" theme-design && ok "menu and panel design values generated"
+    run "$REPO/steppe/steppe" theme-design && ok "menu and panel design values generated"
     on wallpicker && note "Change it any time with Super+W (wallpaper picker)."
 }
 
@@ -498,11 +504,11 @@ step_10() {
             run sudo install -d "$t" /etc/sddm.conf.d
             run sudo install -m 644 "$REPO"/system/sddm/glass/{Main.qml,metadata.desktop,theme.conf} "$t/"
             run sudo install -m 644 "${walls[0]}" "$t/background.jpg"   # fallback until walset runs
-            # SDDM can't read your home, so walset copies the wallpaper + accent here (desk/theme/theme-login.sh)
+            # SDDM can't read your home, so walset copies the wallpaper + accent here (steppe/theme/theme-login.sh)
             run sudo install -d -o "$USER" -g "$(id -gn)" -m 755 /var/lib/dotfiles-login
             run sudo ln -sfn /var/lib/dotfiles-login/theme.conf.user "$t/theme.conf.user"
             run sudo install -m 644 "$REPO/system/sddm/zz-dotfiles.conf" /etc/sddm.conf.d/
-            run "$REPO/desk/desk" theme-login && ok "login theme installed"
+            run "$REPO/steppe/steppe" theme-login && ok "login theme installed"
         fi
     fi
     on splash && setup_splash
@@ -641,7 +647,7 @@ done
 
 printf '%s\n' "${B}${C}"
 printf '%s\n' "  ╭────────────────────────────────────────────╮"
-printf '%s\n' "  │   Ameyo's dotfiles · Arch + Hyprland setup │"
+printf '%s\n' "  │   Steppe · an Arch + Hyprland desktop      │"
 printf '%s\n' "  ╰────────────────────────────────────────────╯${N}"
 [ "$DRY" = 1 ] && warn "dry run: nothing will be changed"
 load_choices

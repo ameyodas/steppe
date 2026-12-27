@@ -1,7 +1,7 @@
 [SddmGreeterTheme]
 Name=Glass
 Description=Login screen matching the hyprlock lock screen: blurred wallpaper, clock, pill password field
-Author=dotfiles
+Author=Steppe
 License=MIT
 Type=sddm-theme
 Version=1.0

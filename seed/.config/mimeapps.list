@@ -1,4 +1,4 @@
-# Default apps for double-click / xdg-open, using what's installed. Kept in dotfiles
+# Default apps for double-click / xdg-open, using what's installed. Kept in Steppe
 # (seed/.config/mimeapps.list); apps add URL handlers here themselves, so it's a copy, not a link.
 
 [Default Applications]

@@ -4,7 +4,7 @@ PartOf=graphical-session.target
 After=graphical-session.target pipewire.service
 
 [Service]
-ExecStart=%h/.local/bin/desk sound watch
+ExecStart=%h/.local/bin/steppe sound watch
 Restart=on-failure
 RestartSec=3
 

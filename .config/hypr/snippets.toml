@@ -1,7 +1,7 @@
 # Text snippets (Super+; → pick one → it's typed into the app you were in).
 # Super+; also lists the fish shorthands (abbr.fish), generators (IDs, secrets…) and transforms: Ctrl+Tab switches groups.
 # Shift+Enter copies it instead · Ctrl+E edits the text before pasting · Ctrl+Shift+E opens the file it's in.
-# Recently used ones come first. desk/apps/snippets reads this (data.py).
+# Recently used ones come first. steppe/apps/snippets reads this (data.py).
 #
 # Each snippet: a short key you search by, and its text. Text can span lines (""" ... """);
 # a new line is typed as Enter. Optional: desc (shown instead of a multi-line text) and

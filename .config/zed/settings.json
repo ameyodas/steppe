@@ -1,5 +1,5 @@
 // Zed, riced like the rest of the desktop (`zed: open default settings` lists every option).
-// Colours: the "Wal" theme, written from the wallpaper by `desk theme-zed` on every walset (Super+W);
+// Colours: the "Wal" theme, written from the wallpaper by `steppe theme-zed` on every walset (Super+W);
 // open windows recolour live. It's glass like kitty: Hyprland's blur shows through the window.
 // Zed may rewrite this file when settings change in its UI; that's fine, it's the repo's copy.
 {

@@ -1,7 +1,7 @@
 /* Every rofi menu's look. The values (@glass, @r-panel, @font-ui, ...) come from the desktop's
    design values, tinted by the wallpaper: ~/.cache/theme/rofi.rasi, written by
-   desk/theme/theme-design.py (edit TOKENS there). Menus only set what's theirs: width, rows,
-   a header line; bar menus also their place under the pill (desk/lib/menu-lib.sh). */
+   steppe/theme/theme-design.py (edit TOKENS there). Menus only set what's theirs: width, rows,
+   a header line; bar menus also their place under the pill (steppe/lib/menu-lib.sh). */
 @import "~/.cache/theme/rofi.rasi"
 
 * {

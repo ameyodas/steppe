@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=Glass
-Description=Arch logo fading in over black with a thin spinning ring (matches the dotfiles lock and login screens)
+Description=Arch logo fading in over black with a thin spinning ring (matches the Steppe lock and login screens)
 ModuleName=script
 
 [script]

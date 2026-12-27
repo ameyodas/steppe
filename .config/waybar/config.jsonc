@@ -26,17 +26,17 @@
         "drawer": { "transition-duration": 150, "children-class": "tray-child", "transition-left-to-right": false },
         "modules": ["custom/trayhandle", "tray", "cffi/tray-reveal"]
     },
-    // built by `desk tray-reveal` (desk/lib/tray-reveal.c); if it's missing, waybar logs that and goes on
+    // built by `steppe tray-reveal` (steppe/lib/tray-reveal.c); if it's missing, waybar logs that and goes on
     "cffi/tray-reveal": { "module_path": ".local/lib/waybar/tray-reveal.so", "seconds": 4 },
     "custom/trayhandle": { "format": "<span font_family='tabler-icons' size='120%' rise='-1298'>\uea60</span>", "tooltip": false },
 
     // Screen recording pill: only visible while recording (Super+R). Click to stop.
     "custom/recording": {
-        "exec": "~/.local/bin/desk record waybar",
+        "exec": "~/.local/bin/steppe record waybar",
         "return-type": "json",
         "interval": 1,
         "signal": 9,
-        "on-click": "~/.local/bin/desk record stop",
+        "on-click": "~/.local/bin/steppe record stop",
         "tooltip": true
     },
 
@@ -45,7 +45,7 @@
     // Hidden when nothing is in use; the tooltip names the apps. Event-driven (no interval).
     // Click: mute / unmute the mic.
     "custom/privacy": {
-        "exec": "~/.local/bin/desk privacy",
+        "exec": "~/.local/bin/steppe privacy",
         "return-type": "json",
         "restart-interval": 5,
         "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
@@ -55,23 +55,23 @@
     // Caffeine: Off / Awake (no sleep) / Always On (screen stays on) / Auto (the charger decides). Click cycles, right-click turns it off.
     // caffeine.sh signals waybar (RTMIN+8) whenever the mode changes.
     "custom/caffeine": {
-        "exec": "~/.local/bin/desk caffeine waybar",
+        "exec": "~/.local/bin/steppe caffeine waybar",
         "return-type": "json",
         "interval": 30,
         "signal": 8,
-        "on-click": "~/.local/bin/desk caffeine next",
-        "on-click-right": "~/.local/bin/desk caffeine off",
+        "on-click": "~/.local/bin/steppe caffeine next",
+        "on-click-right": "~/.local/bin/steppe caffeine off",
         "tooltip": true
     },
 
     // Busy-system pill: hidden until CPU, memory or CPU temperature reaches 85, or a disk is nearly full
-    // ([disk] in ~/.config/desk/config.toml). Click: btop, or tidy when it's a disk · right-click: disk usage
+    // ([disk] in ~/.config/steppe/config.toml). Click: btop, or tidy when it's a disk · right-click: disk usage
     "custom/sysload": {
-        "exec": "~/.local/bin/desk sysload",
+        "exec": "~/.local/bin/steppe sysload",
         "return-type": "json",
         "interval": 3,
-        "on-click": "~/.local/bin/desk sysload click",
-        "on-click-right": "~/.local/bin/desk sysload usage",
+        "on-click": "~/.local/bin/steppe sysload click",
+        "on-click-right": "~/.local/bin/steppe sysload usage",
         "tooltip": true
     },
 
@@ -81,30 +81,30 @@
 
     // Paste queue (Super+Shift+V): how many are waiting; Ctrl+V pastes the next. Click to cancel.
     "custom/pastequeue": {
-        "exec": "~/.local/bin/desk paste-queue waybar",
+        "exec": "~/.local/bin/steppe paste-queue waybar",
         "return-type": "json",
         "interval": 30,
         "signal": 12,
-        "on-click": "~/.local/bin/desk paste-queue cancel",
+        "on-click": "~/.local/bin/steppe paste-queue cancel",
         "tooltip": true
     },
 
     // Maximized (Super+F) or fullscreen (Super+Shift+F) windows on any workspace; click puts them back.
     "custom/fullscreen": {
-        "exec": "~/.local/bin/desk fullscreen",
+        "exec": "~/.local/bin/steppe fullscreen",
         "return-type": "json",
         "restart-interval": 5,
-        "on-click": "~/.local/bin/desk fullscreen restore",
+        "on-click": "~/.local/bin/steppe fullscreen restore",
         "tooltip": true
     },
 
     // Hidden windows (Super+H hides, Super+Shift+H or a click brings them back). Hidden when none.
     "custom/stash": {
-        "exec": "~/.local/bin/desk stash waybar",
+        "exec": "~/.local/bin/steppe stash waybar",
         "return-type": "json",
         "interval": 5,
         "signal": 10,
-        "on-click": "MENU_FROM_BAR=1 ~/.local/bin/desk stash menu",
+        "on-click": "MENU_FROM_BAR=1 ~/.local/bin/steppe stash menu",
         "tooltip": true
     },
 
@@ -115,8 +115,8 @@
     // last one's result; the "(?:a){0}" ... "(?:f){0}" tags match nothing and only set that order.
     "hyprland/window": {
         "format": "{class}|{title}",
-        "on-click": "MENU_FROM_BAR=1 ~/.local/bin/desk window-menu",   // window menu: float, pin, move, hide, close
-        "on-click-middle": "~/.local/bin/desk window-menu close",   // close it, like a browser tab
+        "on-click": "MENU_FROM_BAR=1 ~/.local/bin/steppe window-menu",   // window menu: float, pin, move, hide, close
+        "on-click-middle": "~/.local/bin/steppe window-menu close",   // close it, like a browser tab
         "max-length": 80,
         "icon": true,          // the app's own icon from the icon theme (WhiteSur), drawn by waybar beside the text
         "icon-size": 16,
@@ -217,7 +217,7 @@
         },
         "return-type": "json",
         "exec-if": "which swaync-client",
-        "exec": "~/.local/bin/desk notifications",   // swaync-client -swb, plus the tooltip
+        "exec": "~/.local/bin/steppe notifications",   // swaync-client -swb, plus the tooltip
         "on-click": "swaync-client -t -sw",
         "on-click-right": "swaync-client -d -sw",
         "on-click-middle": "swaync-client -C -sw"
@@ -226,26 +226,26 @@
     // On its own, without a pill: it's a different kind of button from the rest
     "custom/power": {
         "format": "<span font_family='tabler-icons' size='120%' rise='-1298'>\ueb0d</span>",
-        "on-click": "MENU_FROM_BAR=1 ~/.local/bin/desk power-menu",
+        "on-click": "MENU_FROM_BAR=1 ~/.local/bin/steppe power-menu",
         "on-click-right": "sh -c 'pidof hyprlock || hyprlock'",   // lock now, skipping the menu
         "tooltip-format": "<b>Power</b>\n<span size='small' alpha='45%'>click  menu   ·   right-click  lock</span>"
     },
     
     // Power mode: leaf (Eco) / half-filled circle (Bal) / rocket (Perf), picked by the script's "alt".
-    // Auto (the fourth mode): "Auto" with the icon of the mode the charger picked (desk power-plan).
+    // Auto (the fourth mode): "Auto" with the icon of the mode the charger picked (steppe power-plan).
     // Click: next mode (Perf, Bal, Eco, Auto) · scroll up: more power, down: less
     "custom/power_profile": {
-        "exec": "~/.local/bin/desk power-profile status",
+        "exec": "~/.local/bin/steppe power-profile status",
         "return-type": "json",
         "format": "{icon}  {text}",
         "format-icons": { "power-saver": "<span font_family='tabler-icons' size='120%' rise='-1298'>\ued4f</span>", "balanced": "<span font_family='tabler-icons' size='120%' rise='-1298'>\ueff3</span>", "performance": "<span font_family='tabler-icons' size='120%' rise='-1298'>\uec45</span>" },
         "interval": 5,
         "signal": 11,
         "tooltip": true,
-        "on-click": "~/.local/bin/desk power-profile next",
-        "on-click-right": "MENU_FROM_BAR=1 ~/.local/bin/desk refresh-rate",   // Auto, Variable, 120 Hz, 60 Hz
-        "on-scroll-up": "~/.local/bin/desk power-profile up",
-        "on-scroll-down": "~/.local/bin/desk power-profile down"
+        "on-click": "~/.local/bin/steppe power-profile next",
+        "on-click-right": "MENU_FROM_BAR=1 ~/.local/bin/steppe refresh-rate",   // Auto, Variable, 120 Hz, 60 Hz
+        "on-scroll-up": "~/.local/bin/steppe power-profile up",
+        "on-scroll-down": "~/.local/bin/steppe power-profile down"
     },
 
     "tray": {
@@ -253,7 +253,7 @@
         "spacing": 8,
         // monochrome icons for apps whose own tray icon is a full-colour picture (keys are tray item ids)
         "icons": {
-            "limusic": "tray-music"   // ~/.local/share/icons/tray-music.svg (from dotfiles)
+            "limusic": "tray-music"   // ~/.local/share/icons/tray-music.svg (from this repo)
         }
     },
 
@@ -290,8 +290,8 @@
         "device": "intel_backlight",
         "format": "<span font_family='tabler-icons' size='120%' rise='-1298'>\ueb30</span>  {percent}%",
         "tooltip-format": "<b>Brightness</b>  ·  {percent}%\n<span size='small' alpha='45%'>scroll  adjust   ·   click or right-click  night light</span>",
-        "on-click": "~/.local/bin/desk night-light",   // warmer screen (hyprsunset), same as the swaync button
-        "on-click-right": "~/.local/bin/desk night-light",
+        "on-click": "~/.local/bin/steppe night-light",   // warmer screen (hyprsunset), same as the swaync button
+        "on-click-right": "~/.local/bin/steppe night-light",
         "on-scroll-up": "brightnessctl set 1%+",
         "on-scroll-down": "brightnessctl set 1%-"
     },
@@ -313,13 +313,13 @@
     },
 
     // Volume: the speaker with its waves lit by level, the rest dimmed (like the Wi-Fi arcs; the
-    // WifiLevels font from desk/theme/wifi-font.py). Muted: all of it dimmed.
+    // WifiLevels font from steppe/theme/wifi-font.py). Muted: all of it dimmed.
     "pulseaudio": {
         "format": "{icon}  {volume}%",
         "tooltip-format": "<b>{desc}</b>  ·  {volume}%\n<span size='small' alpha='45%'>scroll  adjust   ·   click  mute   ·   right-click  outputs</span>",
         "format-muted": "<span font_family='WifiLevels' size='120%' rise='-1298' alpha='35%'>\ue010</span>  <span alpha='60%'>Muted</span>",
         "on-click": "pamixer -t",
-        "on-click-right": "MENU_FROM_BAR=1 ~/.local/bin/desk audio",   // pick the output / microphone, sound settings
+        "on-click-right": "MENU_FROM_BAR=1 ~/.local/bin/steppe audio",   // pick the output / microphone, sound settings
         "on-scroll-up": "pamixer -i 5",
         "on-scroll-down": "pamixer -d 5",
         "scroll-step": 5,
@@ -346,17 +346,17 @@
     //     "scroll-step": 5
     // },
     
-    // Network: icon + SSID (desk/bar/net-quiet.py). Still while all is well; dims and shows the
+    // Network: icon + SSID (steppe/bar/net-quiet.py). Still while all is well; dims and shows the
     // ping when slow, a tiny dot on packet loss (amber when the internet is unreachable), the "off"
     // icon offline, a 1px underline while a VPN carries the traffic. Hover for details.
     "custom/net": {
-        "exec": "~/.local/bin/desk net-quiet",
+        "exec": "~/.local/bin/steppe net-quiet",
         "return-type": "json",
         "restart-interval": 5,
         "tooltip": true,
         // click: Wi-Fi menu (networks, connect, disconnect, Wi-Fi off, hidden network, settings),
         // in place of nm-applet's tray icon. Right-click: network settings.
-        "on-click": "MENU_FROM_BAR=1 ~/.local/bin/desk wifi",
+        "on-click": "MENU_FROM_BAR=1 ~/.local/bin/steppe wifi",
         "on-click-right": "nm-connection-editor"
     },
 
@@ -364,7 +364,7 @@
         "format": "<span font_family='tabler-icons' size='120%' rise='-1298'>\uea37</span>",   // with nothing connected: just the icon, dimmed (style.css)
         "format-disabled": "", // an empty format will hide the module
         "format-connected": "<span font_family='tabler-icons' size='120%' rise='-1298'>\uea37</span>  {num_connections}",
-        "on-click": "MENU_FROM_BAR=1 ~/.local/bin/desk bluetooth",   // devices: connect, disconnect, turn off
+        "on-click": "MENU_FROM_BAR=1 ~/.local/bin/steppe bluetooth",   // devices: connect, disconnect, turn off
         "on-click-right": "systemsettings kcm_bluetooth",    // KDE's Bluetooth settings: pairing
         "tooltip-format": "<b>Bluetooth</b>  ·  {status}\n<span size='small' alpha='45%'>click  devices   ·   right-click  settings</span>",
         "tooltip-format-connected": "<b>Bluetooth</b>  ·  {num_connections} connected\n{device_enumerate}\n<span size='small' alpha='45%'>click  devices   ·   right-click  settings</span>",

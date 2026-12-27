@@ -4,7 +4,7 @@ PartOf=graphical-session.target
 After=graphical-session.target pipewire.service swaync.service
 
 [Service]
-ExecStart=%h/.local/bin/desk notify-digest
+ExecStart=%h/.local/bin/steppe notify-digest
 Restart=always
 RestartSec=3
 

@@ -4,7 +4,7 @@ PartOf=graphical-session.target
 After=graphical-session.target
 
 [Service]
-ExecStart=%h/.local/bin/desk ask-claude --daemon
+ExecStart=%h/.local/bin/steppe ask-claude --daemon
 Restart=on-failure
 RestartSec=3
 # a restart stops only this, not the wl-copy holding an answer it copied (that would empty the clipboard)

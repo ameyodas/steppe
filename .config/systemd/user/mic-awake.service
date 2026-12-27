@@ -4,7 +4,7 @@ PartOf=graphical-session.target
 After=graphical-session.target pipewire.service pipewire-pulse.service
 
 [Service]
-ExecStart=%h/.local/bin/desk mic-awake
+ExecStart=%h/.local/bin/steppe mic-awake
 Restart=always
 RestartSec=3
 

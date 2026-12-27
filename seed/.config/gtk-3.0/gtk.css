@@ -1,10 +1,10 @@
 @import 'colors.css';
-@import url("../../.cache/theme/gtk3.css");   /* the design values (desk/theme/theme-design.py) */
+@import url("../../.cache/theme/gtk3.css");   /* the design values (steppe/theme/theme-design.py) */
 
 /* ── Glass right-click menus ─────────────────────────────────────────────────
    Translucent and rounded; Hyprland blurs what's behind them (decoration.blur.popups).
    No drawn shadow: it would pad the surface and Hyprland would blur that margin too.
-   Also styles the tray menus in waybar (it's GTK 3). Kept in dotfiles: seed/.config/gtk-3.0. */
+   Also styles the tray menus in waybar (it's GTK 3). Kept in Steppe: seed/.config/gtk-3.0. */
 .csd.popup decoration, .popup decoration { border-radius: 12px; box-shadow: none; border: none; background: transparent; }
 window.popup, window.csd.popup { background: transparent; }
 
@@ -35,7 +35,7 @@ menu separator, .menu separator { background-color: @line; min-height: 1px; marg
 menu check, menu radio { color: @fg; }
 
 /* ── Selected rows: a soft tint, like Darkly's in Qt apps ────────────────────
-   The selection colour is the wallpaper accent (desk/theme/theme-qt.py -> colors.css). Breeze GTK
+   The selection colour is the wallpaper accent (steppe/theme/theme-qt.py -> colors.css). Breeze GTK
    fills selected rows with it solid; blend it into the list instead, and keep the text colour. */
 list row:selected, row:selected, treeview.view:selected, iconview:selected, flowboxchild:selected {
     background-color: mix(@theme_selected_bg_color_breeze, @theme_base_color_breeze, 0.42);

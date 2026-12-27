@@ -1,4 +1,4 @@
-# claw: packages from Arch, the AUR and Flathub (desk/tools/claw in the dotfiles)
+# claw: packages from Arch, the AUR and Flathub (steppe/tools/claw)
 complete -c claw -f
 complete -c claw -n __fish_is_first_arg -a install -d "install packages, or browse"
 complete -c claw -n __fish_is_first_arg -a search -d "search names and descriptions"

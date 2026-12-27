@@ -30,7 +30,7 @@
   "script-fail-notify": true,
   "scripts": {
     "system-sound": {
-      "exec": "~/.local/bin/desk sound notification",
+      "exec": "~/.local/bin/steppe sound notification",
       "app-name": ".*"
     }
   },
@@ -83,19 +83,19 @@
         {
           "label": "\uea37",
           "type": "toggle",
-          "command": "~/.local/bin/desk bluetooth toggle",
-          "update-command": "~/.local/bin/desk bluetooth status"
+          "command": "~/.local/bin/steppe bluetooth toggle",
+          "update-command": "~/.local/bin/steppe bluetooth status"
         },
         {
           "label": "\ueaf8",
           "type": "toggle",
-          "command": "sh -c '~/.local/bin/desk night-light'",
-          "update-command": "sh -c '~/.local/bin/desk night-light status'",
+          "command": "sh -c '~/.local/bin/steppe night-light'",
+          "update-command": "sh -c '~/.local/bin/steppe night-light status'",
           "active": true
         },
         {
           "label": "\uea8a",
-          "command": "sh -c 'MENU_FROM_BAR=1 ~/.local/bin/desk phone'"
+          "command": "sh -c 'MENU_FROM_BAR=1 ~/.local/bin/steppe phone'"
         }
       ]
     },
