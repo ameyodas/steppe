@@ -366,17 +366,12 @@ step_7() {
     # the desktop's scripts (steppe/): one `steppe NAME` command runs them all; the ones you type get their own name
     link "$REPO/steppe" "$HOME/.local/share/steppe"
     link "$REPO/steppe/steppe" "$HOME/.local/bin/steppe"
-    # Steppe was "desk" until v3.17: the old names still work, and what it remembered moves along
-    link "$REPO/steppe/steppe" "$HOME/.local/bin/desk"
-    link "$REPO/steppe" "$HOME/.local/share/desk"
-    local state="${XDG_STATE_HOME:-$HOME/.local/state}"
-    if [ -d "$state/desk" ] && [ ! -e "$state/steppe" ]; then qrun mv "$state/desk" "$state/steppe"; fi
     link "$REPO/steppe/theme/walset" "$HOME/.local/bin/walset"
     for item in "$REPO"/steppe/tools/*; do
         [[ $item == *.py ]] || link "$item" "$HOME/.local/bin/$(basename "$item")"     # *.py: run by other scripts
     done
     # links left from before steppe/ (scripts that moved or were merged)
-    for item in "$HOME"/.local/bin/{bluetooth-toggle,pkg}; do
+    for item in "$HOME"/.local/bin/{bluetooth-toggle,pkg,desk} "$HOME/.local/share/desk"; do
         if [ -L "$item" ] && [[ $(readlink "$item") == "$REPO"/* ]] && [ ! -e "$item" ]; then qrun rm "$item"; fi
     done
     # configs that moved: yay's is claw's now (steppe/lib/claw/config), desk's is steppe's

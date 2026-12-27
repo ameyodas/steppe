@@ -1,4 +1,4 @@
-# steppe: the desktop's scripts by name (steppe/steppe); desk is its old name
+# steppe: the desktop's scripts by name (steppe/steppe)
 complete -c steppe -f -n __fish_is_first_arg -a "(steppe --list 2>/dev/null | string replace -r '^\S+\s+(\S+)\s+(.*)' '\$1\t\$2')"
 complete -c steppe -f -n __fish_is_first_arg -l list -d "every command and what it does"
 complete -c steppe -f -n __fish_is_first_arg -l path -d "the file a command runs"
