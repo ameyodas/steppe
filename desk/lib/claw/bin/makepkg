@@ -1,0 +1,3 @@
+#!/bin/sh
+# what yay runs as its "makepkg" when claw started it (../config/yay/init.lua)
+exec python3 "$(dirname "$(readlink -f "$0")")/../view.py" makepkg "$@"

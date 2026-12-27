@@ -1,29 +1,35 @@
 #!/usr/bin/env python3
-"""The clean screen pacman, makepkg and yay run behind: a short plan, one question, one progress line.
+"""The clean screen claw runs yay, pacman and makepkg behind: a short plan, one question, one progress line.
 
-  desk pac-view sudo pacman ARGS   run it through sudo and show the clean screen
-  desk pac-view makepkg ARGS       build an AUR package on one line
-  desk pac-view plan FILE          the update plan yay's init.lua asks with (answer is written to FILE)
-  desk pac-view review FILE DIR    what's new in an AUR package's build files, before it's built (same)
+  view.py yay ARGS           yay without its routine messages; it calls the rest (config/yay/init.lua)
+  view.py sudo pacman ARGS   pacman, through sudo
+  view.py makepkg ARGS       build an AUR package on one line
+  view.py plan FILE          the update plan (the answer is written to FILE)
+  view.py review FILE DIR    what's new in an AUR package's build files, before it's built (same)
 
-fish's `pacman` function and yay (sudo_bin / makepkg_bin in .config/yay/init.lua) call it. pacman still
-does everything: it gets the same arguments and asks its own questions. This only reads what it prints.
-Shown as they come: errors, warnings, messages from packages, and any question other than "Proceed?".
-The full output is in ~/.local/state/pac-view/ (the last 40 runs). PAC_PLAIN=1 turns the clean screen off.
+yay and pacman still do everything: they get the same arguments and ask their own questions. This only
+reads what they print. Shown as they come: errors, warnings, messages from packages, anything it doesn't
+know, and any question other than "Proceed?". The full output is in ~/.local/state/claw/ (the last 40 runs).
+Outside claw, yay and pacman are as they come: if this ever gets in the way, type `yay -Syu`.
 """
+import codecs
 import glob
 import os
+import pty
 import re
 import selectors
 import shutil
 import signal
 import subprocess
 import sys
+import termios
 import time
 
-from updates import after
+LIB = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.dirname(LIB))
+from updates import after  # noqa: E402
 
-STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "pac-view")
+STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "claw")
 HOOK = "/etc/pacman.d/hooks/zz-after-update.hook"   # says itself when config files need merging
 SPIN = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 
@@ -63,6 +69,8 @@ def tty_line():
     try:
         with open("/dev/tty") as t:
             line = t.readline()
+        sys.stdout.write("\r")      # Enter began a new line on the screen: tell Yay, who can't see that
+        sys.stdout.flush()
         return line.strip() if line else None       # None: Ctrl+D
     except OSError:
         return None
@@ -97,7 +105,7 @@ def rows(items):
         print((line + new_version(old, new) + (f"{pad}   {dim(note)}" if note else "")).rstrip())
 
 
-def show_plan(title, facts, items, everything=False):
+def show_plan(title, facts, items, everything=False, notes=()):
     """The heading and the packages that matter; the rest is a count unless `everything`."""
     print(f"\n  {bold(title)}   {dim(' · '.join(f for f in facts if f))}\n")
     shown = items
@@ -108,13 +116,15 @@ def show_plan(title, facts, items, everything=False):
     left = len(items) - len(shown)
     if left:
         print(dim(f"  + {left} more"))
+    for n in notes:
+        print(f"  {n}")
     print()
     return left
 
 
-def ask_plan(question, title, facts, items, extra=""):
+def ask_plan(question, title, facts, items, extra="", notes=()):
     """True / False, or "exclude" when that's offered (extra) and picked."""
-    left = show_plan(title, facts, items)
+    left = show_plan(title, facts, items, notes=notes)
     while True:
         hint = "  ".join(h for h in ("? lists all" if left else "", extra) if h)
         sys.stdout.write(f"  {question} {dim('[Y/n]')}{dim('   ' + hint) if hint else ''} ")
@@ -125,7 +135,7 @@ def ask_plan(question, title, facts, items, extra=""):
             return False
         a = a.lower()
         if a == "?":
-            left = show_plan(title, facts, items, everything=True)
+            left = show_plan(title, facts, items, everything=True, notes=notes)
         elif a in ("e", "exclude") and extra:
             return "exclude"
         elif a in ("", "y", "yes"):
@@ -345,12 +355,13 @@ class View:
 
     def run(self):
         signal.signal(signal.SIGINT, self.interrupt)    # Ctrl+C goes to the command too; wait for it to stop
+        sys.stdout.write("\033[?25l")
+        sys.stdout.flush()
         try:
             p = subprocess.Popen(self.argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=self.env)
         except OSError as e:
-            print(f"  {red('✗')} {e}")
+            print(f"\033[?25h  {red('✗')} {e}")
             return 127
-        sys.stdout.write("\033[?25l")
         try:
             self.pump(p)
         finally:
@@ -497,7 +508,8 @@ class Pacman(View):
         elif m := re.match(r":: (Restart needed|New config files?): (.*)", t):       # the after-update hook
             self.notes.append((yellow("!"), f"{m[1]}: {m[2]}"))
         elif t.strip() == "there is nothing to do":
-            self.say(f"{green('✓')} {'Everything is up to date' if 'u' in self.short() else 'Nothing to do'}")
+            if not self.said:
+                self.say(f"{green('✓')} {'Everything is up to date' if 'u' in self.short() else 'Nothing to do'}")
             self.said = True
         elif self.CHATTER.match(t) or not t.strip():
             if self.phase == "plan" and not self.status:
@@ -525,7 +537,10 @@ class Pacman(View):
             if m := re.match(r"(\S+) is up to date -- reinstalling$", t):
                 self.again.add(m[1])        # the plan says it
                 return
-            if re.search(r"(is up to date -- skipping|is newer than|ignoring package (upgrade|replacement))", t):
+            if m := re.match(r"(\S+)-([^-\s]+-[^-\s]+) is up to date -- skipping$", t):
+                self.say(f"{green('✓')} {m[1]} is up to date {dim(m[2])}")
+                self.said = True
+            elif re.search(r"(is newer than|ignoring package (upgrade|replacement))", t):
                 self.say(dim(t))
             else:
                 self.say(f"{yellow('!')} {t}")
@@ -667,6 +682,148 @@ def tilde(p):
     return p.replace(os.path.expanduser("~"), "~", 1)
 
 
+class Yay:
+    """yay on a terminal of its own, whose output is passed on as it comes, minus the lines it always prints."""
+    # (what the line looks like, what to show while it goes on; None: leave the status as it is)
+    ROUTINE = tuple((re.compile(p), status) for p, status in (
+        (r":: (Searching (databases|AUR) for updates|Checking development packages)\.\.\.$", "Checking for updates"),
+        (r":: (\(\d+/\d+\) (Downloaded PKGBUILD|Parsing SRCINFO)|PKGBUILD up to date, skipping download)", "Getting the build files"),
+        (r":: (Cleaning|Deleting) \(\d+/\d+\): ", None),
+        (r"(Sync|AUR|SRCINFO|Local) (Explicit|Dependency|Make Dependency|Check Dependency) \(\d+\): ", None),
+        # the same few packages every time; claw's list marks them
+        (r" -> (Packages not in AUR|Missing AUR Debug Packages|Orphan \(unmaintained\) AUR Packages|Flagged Out Of Date AUR Packages): ", None)))
+    STARTS = (":: ", " -> ", " there is nothing to do", "Sync ", "AUR ", "SRCINFO ", "Local ")    # may turn out to be one of these
+
+    def __init__(self, args):
+        os.makedirs(STATE, exist_ok=True)
+        self.args = args
+        self.log_path = f"{STATE}/{time.strftime('%Y-%m-%d_%H-%M-%S')}-yay-{os.getpid()}.log"
+        self.log = open(self.log_path, "w", errors="replace")
+        self.log.write("$ yay " + " ".join(args) + "\n")
+        self.sent = ""              # this line, as far as it's on the screen
+        self.held, self.since = "", 0.0         # the start of a line that may be routine
+        self.status, self.frame, self.drawn, self.current = "", 0, False, False
+
+    # ── the screen
+    def out(self, text):
+        if self.drawn:
+            sys.stdout.write("\r\033[K\033[?25h")
+            self.drawn = False
+        self.status = ""
+        sys.stdout.write(text)
+        sys.stdout.flush()
+
+    def draw(self):
+        if self.status and not self.held and self.at_start():
+            self.frame += 1
+            sys.stdout.write(f"\033[?25l\r\033[K  {blue(SPIN[self.frame % len(SPIN)])} {self.status}")
+            sys.stdout.flush()
+            self.drawn = True
+
+    # ── its output
+    @staticmethod
+    def shown(raw):
+        """What can be read of a line: without colours, and only what came after the last return."""
+        return ANSI.sub("", raw.rstrip("\n").rstrip("\r").rsplit("\r", 1)[-1])
+
+    def at_start(self):
+        """Nothing readable on the current line yet (or it was cleared)."""
+        return not ANSI.sub("", self.sent.rsplit("\r", 1)[-1])
+
+    def feed(self, text):
+        text, self.held = self.held + text, ""
+        tail = re.search(r"\033(\[[0-9;?]*)?$", text)       # half a colour code: wait for the rest
+        if tail:
+            text, rest = text[:tail.start()], tail[0]
+        for ln in re.findall(r"[^\n]*\n|[^\n]+$", text):
+            fresh = self.at_start()
+            if ln.endswith("\n"):
+                self.log.write(ANSI.sub("", ln.rsplit("\r", 1)[-1] if not ln.endswith("\r\n") else ln))
+                if not (fresh and self.routine(ln)):
+                    self.out(ln)
+                self.sent = ""
+            elif fresh and (seen := self.shown(ln)) and any(s.startswith(seen) or seen.startswith(s) for s in self.STARTS):
+                self.held, self.since = ln, time.time()
+            else:
+                self.out(ln)
+                self.sent += ln
+        if tail:
+            self.held += rest
+            self.since = self.since if self.held != rest else time.time()
+
+    def routine(self, ln):
+        """Take a routine line off the screen (or put it better), keeping what isn't text: cursor on, line cleared."""
+        text, codes = self.shown(ln).rstrip(), "".join(c for c in ANSI.findall(ln) if not c.endswith("m"))
+        codes = ("\r" if "\r" in ln.rstrip("\r\n") else "") + codes
+        for look, status in self.ROUTINE:
+            if look.match(text):
+                was = self.status
+                if codes:
+                    self.out(codes)
+                self.status = status or was
+                return True
+        if m := re.match(r" -> (\S+)-([^-\s]+-[^-\s]+) is up to date -- skipping$", text):
+            self.out(f"{codes}  {green('✓')} {m[1]} is up to date {dim(m[2])}\n")
+            self.current = True
+            return True
+        if text == " there is nothing to do":
+            whole = any(re.match(r"-[A-Za-z]*u", a) for a in self.args)
+            self.out(codes if self.current else f"{codes}  {green('✓')} {'Arch and the AUR are up to date' if whole else 'Nothing to do'}\n")
+            return True
+        if m := re.match(r" -> (?:\w+: )?(nothing changed|not approved, so nothing was built)\.$", text, re.I):     # from init.lua
+            self.out(f"{codes}  {dim(m[1][0].upper() + m[1][1:] + '.')}\n")
+            return True
+        return False
+
+    def run(self):
+        master, slave = pty.openpty()
+        attrs = termios.tcgetattr(slave)
+        attrs[1] &= ~termios.OPOST          # line ends stay as they are: the real terminal handles them
+        termios.tcsetattr(slave, termios.TCSANOW, attrs)
+
+        def resize(*_):
+            size = shutil.get_terminal_size((80, 24))
+            termios.tcsetwinsize(master, (size.lines, size.columns))
+        resize()
+        env = {**os.environ, "CLAW_LIB": LIB, "XDG_CONFIG_HOME": os.path.join(LIB, "config"),
+               "CLAW_XDG_CONFIG_HOME": os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"),
+               "LC_MESSAGES": "C", "LANGUAGE": "C"}
+        if env.get("LC_ALL"):               # it would win over LC_MESSAGES
+            env["LC_ALL"] = "C.UTF-8"
+        signal.signal(signal.SIGWINCH, resize)
+        signal.signal(signal.SIGINT, lambda *_: None)       # yay gets the Ctrl+C too; wait for it to stop
+        try:
+            p = subprocess.Popen(["yay", *self.args], stdout=slave, stderr=slave, env=env)     # answers come from the real terminal
+        except OSError as e:
+            print(f"  {red('✗')} {e}")
+            return 127
+        finally:
+            os.close(slave)
+        decode = codecs.getincrementaldecoder("utf-8")("replace").decode
+        sel = selectors.DefaultSelector()
+        sel.register(master, selectors.EVENT_READ)
+        while True:
+            if sel.select(0.1):
+                try:
+                    data = os.read(master, 65536)
+                except OSError:             # yay and all it started are done
+                    break
+                self.feed(decode(data))
+            elif p.poll() is not None:
+                break
+            if self.held and time.time() - self.since > 0.3:       # no line end: a question
+                text, self.held = self.held, ""
+                self.out(text)
+                self.sent += text
+            self.draw()
+        if self.held or self.drawn:
+            self.out(self.held)
+        sys.stdout.write("\033[?25h")
+        sys.stdout.flush()
+        self.log.close()
+        return p.wait()
+
+
 def changes_packages(args):
     """Whether these pacman arguments install, update or remove (rather than search, list or clean)."""
     short = "".join(a[1:] for a in args if re.match(r"-[A-Za-z]+$", a))
@@ -686,17 +843,25 @@ def main():
         return plan_file(args[1])
     if args[:1] == ["review"] and len(args) == 3:
         return review(args[1], args[2])
-    if not args or args[0] not in ("sudo", "makepkg"):
+    if not args or args[0] not in ("yay", "sudo", "makepkg"):
         print(__doc__.strip())
         return 0 if not args or args[0] in ("-h", "--help") else 2
     tool, rest = args[0], args[1:]
-    clean = sys.stdout.isatty() and sys.stderr.isatty() and not os.environ.get("PAC_PLAIN")
-    if tool == "sudo" and clean and rest[:1] == ["pacman"] and changes_packages(rest[1:]):
+    if not (sys.stdout.isatty() and sys.stderr.isatty()):
+        os.execvp(tool, args)
+    if tool == "yay":
+        code = Yay(rest).run()
+        return code if code >= 0 else 128 - code
+    if tool == "sudo" and rest[:1] == ["pacman"] and changes_packages(rest[1:]):
         # the password first, on the normal screen: nothing may draw over it
-        if subprocess.run(["sudo", "-n", "true"], capture_output=True).returncode and subprocess.run(["sudo", "-v"]).returncode:
-            return 1
+        if subprocess.run(["sudo", "-n", "true"], capture_output=True).returncode:
+            sys.stdout.write("\r\033[K")        # yay's status line goes when it sees this
+            sys.stdout.flush()
+            time.sleep(0.1)
+            if subprocess.run(["sudo", "-v"]).returncode:
+                return 1
         view = Pacman(rest[1:])
-    elif tool == "makepkg" and clean and not {"--packagelist", "--printsrcinfo", "-h", "--help", "-V", "--version"} & set(rest):
+    elif tool == "makepkg" and not {"--packagelist", "--printsrcinfo", "-h", "--help", "-V", "--version"} & set(rest):
         view = Makepkg(rest)
     else:
         os.execvp(tool, args)

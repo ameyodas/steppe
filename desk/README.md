@@ -11,7 +11,8 @@ between folders or change language without touching its callers. `desk --list` p
 - Its header says what it does (first line, shown here), who calls it and its arguments (`desk NAME ...`).
 - `lib/` is shared code: `desklib` (paths, settings, notify, running another command), `devices`
   (who uses the mic / camera / screen), `theme_css` + `layer_shell` (the shared card look, also used by
-  Spotlight), `hypr_binds` (the keybinds), `menu-lib.sh` (the rofi menus' look), `desklib.sh`.
+  Spotlight), `hypr_binds` (the keybinds), `menu-lib.sh` (the rofi menus' look), `desklib.sh`, and
+  `claw/`, the clean screen `claw` runs yay, pacman and flatpak behind.
 - Settings: `~/.config/desk/config.toml` (in this repo: `.config/desk/config.toml`), one section per script.
 
 ## actions: one-shots, mostly on keys
@@ -114,7 +115,6 @@ between folders or change language without touching its callers. `desk --list` p
 | Command | What it does | Run by |
 |---|---|---|
 | [`claw`](tools/claw) | Packages from Arch, the AUR and Flathub: find, install, update and remove them with one command. | you |
-| [`pac-view`](tools/pac-view.py) | The clean screen pacman, makepkg and yay run behind: a short plan, one question, one progress line. | you |
 | [`snip`](tools/snip) | snip: small shell snippets you save once and run by name (snip --new NAME, snip NAME, snip --list). | you |
 | [`tidy`](tools/tidy) | tidy: an interactive deep clean of this Arch + Hyprland system (see below). | you |
 

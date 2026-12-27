@@ -161,7 +161,8 @@ def render():
            "- Its header says what it does (first line, shown here), who calls it and its arguments (`desk NAME ...`).",
            "- `lib/` is shared code: `desklib` (paths, settings, notify, running another command), `devices`",
            "  (who uses the mic / camera / screen), `theme_css` + `layer_shell` (the shared card look, also used by",
-           "  Spotlight), `hypr_binds` (the keybinds), `menu-lib.sh` (the rofi menus' look), `desklib.sh`.",
+           "  Spotlight), `hypr_binds` (the keybinds), `menu-lib.sh` (the rofi menus' look), `desklib.sh`, and",
+           "  `claw/`, the clean screen `claw` runs yay, pacman and flatpak behind.",
            "- Settings: `~/.config/desk/config.toml` (in this repo: `.config/desk/config.toml`), one section per script.", ""]
     for g, what in GROUPS.items():
         rows = [(n, p) for gg, n, p in cmds if gg == g]

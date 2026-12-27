@@ -1,4 +1,4 @@
-"""Which updates only take effect after a restart or a new login (pac-view's plan, the updates tray icon).
+"""Which updates only take effect after a restart or a new login (claw's plan, the updates tray icon).
 
 system/pacman/after-update has its own list of the first kind: root runs that one, so it's kept apart.
 """

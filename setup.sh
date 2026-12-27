@@ -374,6 +374,9 @@ step_7() {
     for item in "$HOME"/.local/bin/{bluetooth-toggle,pkg}; do
         if [ -L "$item" ] && [[ $(readlink "$item") == "$REPO"/* ]] && [ ! -e "$item" ]; then qrun rm "$item"; fi
     done
+    # yay's own config moved into claw (desk/lib/claw/config): plain yay is as it comes
+    item="$HOME/.config/yay"
+    if [ -L "$item" ] && [[ $(readlink "$item") == "$REPO"/* ]] && [ ! -e "$item" ]; then qrun rm "$item"; fi
     # this repo is the only source: drop links into the retired scripts repo (~/dev/personal/scripts),
     # whose scripts now live in desk/ here or were retired
     for item in "$HOME"/.local/bin/*; do
