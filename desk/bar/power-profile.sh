@@ -7,7 +7,8 @@
 #   desk power-profile up       scroll up: one step more power (stops at Perf)
 #   desk power-profile down     scroll down: one step less power (stops at Eco)
 #   desk power-profile auto     Auto: the power plan (desk power-plan) picks from the charger:
-#                               plugged in = Perf, battery = Bal, low battery = Eco and the screen at 60 Hz
+#                               plugged in = Perf, battery = Bal, low battery = Eco
+# Right-click on the pill: the refresh rate menu (desk refresh-rate), which has its own Auto.
 # Picking a mode by hand (click, scroll) leaves Auto. A change refreshes the pill straight away (signal 11).
 . "$(dirname "$(readlink -f "$0")")/../lib/desklib.sh"   # is_auto / auto_on / auto_off
 modes=(power-saver balanced performance)
@@ -26,7 +27,7 @@ status() {
         . "${XDG_RUNTIME_DIR:-/tmp}/power-plan/state" 2>/dev/null
         long="Auto\\nNow $long${why:+ ($why)}"; name="Auto"
     fi
-    hint="<span size='small' alpha='45%'>click  next   ·   scroll  more or less power</span>"
+    hint="<span size='small' alpha='45%'>click  next   ·   scroll  more or less power   ·   right-click  refresh rate</span>"
     printf '{"text":"%s","alt":"%s","class":"%s","tooltip":"<b>Power mode</b>  ·  %s\\n%s"}\n' "$name" "$mode" "$mode" "$long" "$hint"
 }
 

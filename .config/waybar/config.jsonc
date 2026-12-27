@@ -243,6 +243,7 @@
         "signal": 11,
         "tooltip": true,
         "on-click": "~/.local/bin/desk power-profile next",
+        "on-click-right": "MENU_FROM_BAR=1 ~/.local/bin/desk refresh-rate",   // Auto, Variable, 120 Hz, 60 Hz
         "on-scroll-up": "~/.local/bin/desk power-profile up",
         "on-scroll-down": "~/.local/bin/desk power-profile down"
     },

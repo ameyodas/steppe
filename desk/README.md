@@ -24,7 +24,7 @@ between folders or change language without touching its callers. `desk --list` p
 | [`colour-pick`](actions/colour-pick.sh) | Color picker (Super+C): click any pixel, its hex code is copied to the clipboard, and a notification shows a swatch of the color. Esc cancels. | Super+C |
 | [`night-light`](actions/night-light.sh) | Night light (Spotlight action, swaync button, schedule): warmer screen colours via hyprsunset. | desk palette, nightlight-schedule.service, swaync, waybar |
 | [`ocr`](actions/ocr.sh) | Copy text from the screen (Super+X): select a region, its text is OCR'd (tesseract, English) and copied to the clipboard; the notification shows a preview. | Super+X, desk keybinds |
-| [`osd`](actions/osd.py) | Volume / brightness keys and short on-screen messages. | Xf86Audiolowervolume, Xf86Audiomute, Xf86Audioraisevolume, Xf86Monbrightnessdown, Xf86Monbrightnessup, desk caffeine, desk palette, desk sound, desk voice |
+| [`osd`](actions/osd.py) | Volume / brightness keys and short on-screen messages. | Xf86Audiolowervolume, Xf86Audiomute, Xf86Audioraisevolume, Xf86Monbrightnessdown, Xf86Monbrightnessup, desk caffeine, desk palette, desk refresh-rate, desk sound, desk voice |
 | [`paste-queue`](actions/paste-queue.py) | Paste queue: line up several things, then paste them one after another, in order. | Super+Shift+V, desk clipboard, waybar |
 | [`paste`](actions/paste.sh) | Paste into a window: Ctrl+Shift+V in terminals, Ctrl+V elsewhere. | desk ask-claude, desk clipboard, desk paste-queue, desk snippets |
 | [`quick-note`](actions/quick-note.sh) | Quick note (Super+I): type a thought, Enter saves it with a timestamp to ~/Notes/inbox.md. | Super+I |
@@ -66,7 +66,7 @@ between folders or change language without touching its callers. `desk --list` p
 | [`hot-corners`](daemons/hot-corners.py) | Hot corners: push the pointer into a screen corner and rest there briefly to run a keybind. | hot-corners.service |
 | [`mic-awake`](daemons/mic-awake.py) | Stay awake on calls: while any app is using the microphone (a Discord, Meet or Zoom call, a voice note), hold an idle lock, so hypridle doesn't dim, lock, blank or suspend the screen just because | mic-awake.service |
 | [`notify-digest`](daemons/notify-digest.py) | Notification digest: while Do Not Disturb is on, keep a tally of what came in (app and title, in memory only); when it goes off, send one summary like "While you were away: 6 Slack, | notify-digest.service |
-| [`power-plan`](daemons/power-plan.py) | Power plan: what the power mode and caffeine pills' Auto option does. On Auto, the charger decides. | power-plan.service |
+| [`power-plan`](daemons/power-plan.py) | Power plan: what Auto does for the power mode, caffeine and the refresh rate. On Auto, the charger decides. | power-plan.service |
 
 ## bar: waybar and lock-screen modules
 
@@ -90,6 +90,7 @@ between folders or change language without touching its callers. `desk --list` p
 | [`palette`](menus/palette.py) | Command palette (Spotlight's ">" actions): one searchable list of everything this setup can do. | desk voice |
 | [`phone`](menus/phone.sh) | Phone menu (KDE Connect), opened from the notification center's phone button. | desk palette, swaync |
 | [`power-menu`](menus/power-menu.sh) | Power menu (waybar power button, Super+Escape): the shared short menu (desk/lib/menu-lib.sh), uptime as its header. Shut down, restart and log out ask first. | Super+Escape, waybar |
+| [`refresh-rate`](menus/refresh-rate.sh) | Refresh rate of the built-in screen: Auto, Variable, or one of its fixed rates. | desk palette, waybar |
 | [`wifi`](menus/wifi.sh) | Wi-Fi menu (click the network pill in waybar). Replaces nm-applet's tray icon and its menu. | desk palette, waybar |
 
 ## theme: colours from the wallpaper

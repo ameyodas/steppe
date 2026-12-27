@@ -13,6 +13,10 @@ is_auto() { [ -e "$AUTO_DIR/$1" ]; }
 plan_poke() { systemctl --user is-active -q power-plan.service && systemctl --user kill -s USR1 power-plan.service; return 0; }
 auto_on() {
     mkdir -p "$AUTO_DIR" && touch "$AUTO_DIR/$1"
-    if systemctl --user is-active -q power-plan.service; then plan_poke; else systemctl --user start power-plan.service; fi
+    systemctl --user start power-plan.service && plan_poke      # start waits until it listens
 }
 auto_off() { is_auto "$1" || return 0; rm -f "$AUTO_DIR/$1"; plan_poke; }
+
+# The built-in screen's refresh rate (desk refresh-rate): auto, variable or a number; the power plan sets it.
+RATE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/desk/refresh-rate"
+rate_choice() { local c; read -r c 2>/dev/null < "$RATE_FILE"; echo "${c:-auto}"; }

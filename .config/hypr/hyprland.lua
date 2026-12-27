@@ -4,7 +4,9 @@
 ------------------
 ---- MONITORS ----
 ------------------
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+-- vrr = 0: the variable refresh rate is for the built-in screen only (desk refresh-rate); the power plan
+-- gives that one a rule of its own without this, so misc:vrr decides there
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1, vrr = 0 })
 
 -- Dual monitor example on G15 Strix
 -- eDP-1 is the built in monitor while DP-1 is external

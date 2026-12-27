@@ -20,9 +20,11 @@ min_free_gb = 10       # …or when less than this is left, whichever comes firs
 critical = 97          # % used: one notification that stays on screen
 ignore = ""            # mount points to leave out, space-separated (e.g. "/mnt/backup")
 
-[power_plan]           # what Auto does on the power mode and caffeine pills (power-plan.service); keys left out = defaults
+[power_plan]           # what Auto does for the power mode, caffeine and refresh rate (power-plan.service); keys left out = defaults
 # profile: performance / balanced / power-saver · caffeine: off / awake / always-on
-# lock: "late" = dim, lock and screen off ten minutes later · hz: the built-in screen's refresh rate
+# lock: "late" = dim, lock and screen off ten minutes later · hz: the built-in screen when its refresh rate is on
+# Auto, left out = its highest (going to and from a lower one blanks the screen for a moment)
+auto_variable = false  # true: Auto uses the variable refresh rate on battery instead of hz; no blank, but some panels flicker
 plugged = { profile = "performance", caffeine = "awake", lock = "late" }
 battery = { profile = "balanced", caffeine = "off" }
 low     = { profile = "power-saver", caffeine = "off", hz = 60 }   # below [battery] low

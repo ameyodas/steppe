@@ -97,6 +97,7 @@ def entries():
         "profile": lambda: sh("busctl get-property net.hadess.PowerProfiles /net/hadess/PowerProfiles "
                               "net.hadess.PowerProfiles ActiveProfile").split('"')[1:2],
         "caffeine": lambda: sh(f"{DESK} caffeine status") or "off",
+        "rate": lambda: sh(f"{DESK} refresh-rate status"),
         "bt": lambda: "Powered: yes" in sh("bluetoothctl show", 0.6),
         "dnd": lambda: sh("swaync-client -D") == "true",
         "night": lambda: bool(sh("pgrep -x hyprsunset")),
@@ -120,6 +121,7 @@ def entries():
         ("dnd", "", "Do not disturb", on_off(st["dnd"]), "swaync-client -d -sw"),
         ("caffeine", "", "Caffeine (next: awake, always on, auto, off)", st["caffeine"].replace("-", " "), f"{DESK} caffeine next"),
         ("profile", "", "Power profile (next: performance, balanced, eco, auto)", profile, f"{DESK} power-profile next"),
+        ("refresh-rate", "\ueab1", "Refresh rate…", st["rate"], f"{DESK} refresh-rate"),
         ("bluetooth", "", "Bluetooth", on_off(st["bt"]),
          "sh -c 'if bluetoothctl show | grep -q \"Powered: yes\"; then bluetoothctl power off; else bluetoothctl power on; fi'"),
         ("wifi", "", "Wi-Fi networks", "", f"{DESK} wifi"),
@@ -275,6 +277,7 @@ SAYS = {
     "dnd": "do not disturb dnd quiet silence silent notifications focus",
     "caffeine": "caffeine awake coffee keep screen off",
     "profile": "power profile performance saver balanced battery mode",
+    "refresh-rate": "refresh rate hertz hz screen variable smooth",
     "bluetooth": "bluetooth bt", "wifi": "wifi wi-fi network networks internet",
     "wallpaper-random": "wallpaper background random new next change shuffle",
     "blur": "blur glass frosted", "animations": "animations animation motion",
